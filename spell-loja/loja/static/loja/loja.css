@@ -224,6 +224,7 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 .peca-info { padding: 7rem clamp(1.25rem, 4vw, 3.5rem) 4rem; }
 .peca-info h1 { font-weight: 400; line-height: 1.05; font-size: min(calc(38vw / var(--letras) / var(--largo)), 5.5rem); overflow-wrap: anywhere; }
 .peca-info h2 { font-size: 1.4rem; font-stretch: 105%; letter-spacing: 0; margin: 2.75rem 0 .9rem; }
+s, [data-preco] b, .preco b, .barra-compra b { white-space: nowrap; }
 s { opacity: .72; font-weight: 500; font-size: .85em; margin-right: .3em; }
 .preco { font-size: 1.5rem; font-weight: 700; margin-top: .5rem; }
 .descricao { margin-top: 1.25rem; max-width: 60ch; display: grid; gap: .75rem; }
