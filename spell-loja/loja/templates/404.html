@@ -1,0 +1,9 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Página não encontrada | SPELL{% endblock %}
+{% block conteudo %}
+<section class="perdido">
+  <h1>Essa página sumiu</h1>
+  <p>O link pode estar errado ou a camiseta saiu do ar.</p>
+  <a class="botao" href="{% url 'inicio' %}#camisetas">Ver camisetas</a>
+</section>
+{% endblock %}

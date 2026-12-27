@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}SPELL{% endblock %}</title>
+  <meta name="description" content="{% block resumo %}Camisetas SPELL com estampa na frente, nas costas e nas mangas. Gire em 3D e peça a sua.{% endblock %}">
+  <link rel="icon" href="{% static 'loja/icone.svg' %}">
+  <link rel="stylesheet" href="{% static 'loja/loja.css' %}">
+  <script src="{% static 'loja/visor.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" defer></script>
+  <script src="{% static 'loja/sacola.js' %}" defer></script>
+  <script src="{% static 'loja/vendor/model-viewer.min.js' %}" type="module"></script>
+</head>
+<body {% block corpo %}{% endblock %}>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  {% if loja.aviso %}<p class="aviso">{{ loja.aviso }}</p>{% endif %}
+
+  <header class="topo">
+    <a class="marca" href="{% url 'inicio' %}" aria-label="SPELL, página inicial">SPELL</a>
+    <nav aria-label="Principal">
+      <a href="{% url 'inicio' %}#camisetas">Camisetas</a>
+      <a href="{% url 'inicio' %}#como-comprar">Como comprar</a>
+    </nav>
+    <button class="abrir-sacola" type="button" data-abrir-sacola>Sacola <span data-contador>0</span></button>
+  </header>
+
+  <main id="conteudo">{% block conteudo %}{% endblock %}</main>
+
+  <footer class="rodape">
+    <p class="marca">SPELL</p>
+    <p class="lema">Sai dessa.</p>
+    <a href="https://www.instagram.com/{{ loja.instagram }}/" target="_blank" rel="noopener noreferrer">@{{ loja.instagram }} no Instagram</a>
+  </footer>
+
+  <dialog class="sacola" id="sacola" aria-labelledby="titulo-sacola"
+          data-whatsapp="{{ loja.whatsapp }}" data-instagram="{{ loja.instagram }}">
+    <div class="sacola-topo">
+      <h2 id="titulo-sacola">Sua sacola</h2>
+      <button type="button" class="texto" data-fechar-sacola>Fechar</button>
+    </div>
+    <p class="vazia" data-vazia>Nada aqui ainda. Escolha uma camiseta e um tamanho.</p>
+    <ul data-itens></ul>
+    <div class="sacola-fim" data-fim hidden>
+      <p class="total"><span>Total</span> <strong data-total></strong></p>
+      <button type="button" class="botao" data-finalizar></button>
+      <p class="nota" data-nota role="status"></p>
+    </div>
+  </dialog>
+  {{ catalogo|json_script:"catalogo" }}
+</body>
+</html>

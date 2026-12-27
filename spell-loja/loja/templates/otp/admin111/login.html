@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+{% if form.errors %}<p class="errornote">Não deu para entrar. Confira usuário, senha e o código atual do celular. Se errou o código, espere alguns segundos antes de tentar de novo.</p>{% endif %}
+<form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="form-row"><label for="id_username">Usuário</label>{{ form.username }}</div>
+  <div class="form-row"><label for="id_password">Senha</label>{{ form.password }}</div>
+  <div class="form-row"><label for="id_otp_token">Código do celular</label>
+    <input type="text" name="otp_token" id="id_otp_token" autocomplete="one-time-code" required></div>
+  <div class="submit-row"><input type="submit" value="Entrar"></div>
+</form>
+{% endblock %}

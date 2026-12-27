@@ -1,0 +1,9 @@
+# NUNCA envie estes arquivos para o GitHub
+.env
+db.sqlite3
+media/
+
+venv/
+staticfiles/
+__pycache__/
+*.pyc

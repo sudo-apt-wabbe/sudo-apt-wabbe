@@ -1,0 +1,72 @@
+{% extends "loja/base.html" %}
+{% block titulo %}SPELL | Camisetas{% endblock %}
+{% block corpo %}{% with c=camisetas.0 %}{% if c %}style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}"{% endif %}{% endwith %}{% endblock %}
+
+{% block conteudo %}
+{% with c=camisetas.0 %}
+{% if c %}
+<section class="palco" data-palco aria-label="Vitrine em 3D">
+  <h1 class="nome-gigante letra-{{ c.letra }}" style="--letras: {{ c.letras }}" data-nome aria-live="polite">{{ c.nome }}</h1>
+
+  <div class="visor" data-visor>
+    {% if c.capa %}<img src="{{ c.capa.imagem.url }}" alt="{{ c.capa.legenda }}" data-foto>{% else %}<img alt="" data-foto hidden>{% endif %}
+    <model-viewer {% if c.modelo_3d %}src="{{ c.modelo_3d.url }}"{% endif %} alt="Camiseta {{ c.nome }} em 3D"
+      camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
+      camera-orbit="-20deg 84deg 105%" field-of-view="26deg" shadow-intensity="0.9" shadow-softness="1"
+      exposure="1.15" environment-image="neutral"></model-viewer>
+  </div>
+
+  <div class="palco-compra">
+    <p data-preco>{% include "loja/_preco.html" %}</p>
+    <a class="botao" href="{{ c.get_absolute_url }}" data-ver>Ver camiseta</a>
+  </div>
+  <div class="lados" data-lados role="group" aria-label="Lado da camiseta">
+    <button type="button" data-lado="0deg">Frente</button>
+    <button type="button" data-lado="180deg">Costas</button>
+  </div>
+
+  <nav class="trocar" aria-label="Escolha o drop">
+    {% for c in camisetas %}
+    <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}" data-drop
+       data-nome="{{ c.nome }}" data-letra="{{ c.letra }}" data-letras="{{ c.letras }}"
+       data-cor="{{ c.cor }}" data-tinta="{{ c.tinta }}"
+       data-modelo="{% if c.modelo_3d %}{{ c.modelo_3d.url }}{% endif %}"
+       data-foto="{{ c.capa.imagem.url }}" data-legenda="{{ c.capa.legenda }}"
+       data-preco="{% include "loja/_preco.html" %}"
+       {% if forloop.first %}aria-current="true"{% endif %}><span class="letra-{{ c.letra }}">{{ c.nome }}</span></a>
+    {% endfor %}
+  </nav>
+</section>
+{% endif %}
+{% endwith %}
+
+<section class="camisetas" id="camisetas">
+  <h2>Camisetas</h2>
+  {% if camisetas %}
+  <ul>
+    {% for c in camisetas %}
+    <li>
+      <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}">
+        <span class="moldura">{% if c.capa %}<img src="{{ c.capa.imagem.url }}" alt="{{ c.capa.legenda }}" loading="lazy">{% endif %}</span>
+        <span class="etiqueta">
+          <strong class="letra-{{ c.letra }}">{{ c.nome }}</strong>
+          <span>{% include "loja/_preco.html" %}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>O próximo drop está a caminho. Acompanhe no Instagram.</p>
+  {% endif %}
+</section>
+
+<section class="como" id="como-comprar">
+  <h2>Como comprar</h2>
+  <ol>
+    <li><h3>Escolha</h3><p>Gire a camiseta, veja as fotos e confira os detalhes.</p></li>
+    <li><h3>Coloque na sacola</h3><p>Selecione o tamanho e junte tudo o que você quiser.</p></li>
+    <li><h3>Mande o pedido</h3><p>O site prepara a mensagem {% if loja.whatsapp %}no WhatsApp{% else %}para você colar no Instagram{% endif %}. A gente combina pagamento e entrega por lá.</p></li>
+  </ol>
+</section>
+{% endblock %}

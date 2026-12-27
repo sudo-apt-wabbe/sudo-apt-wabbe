@@ -1,0 +1,86 @@
+{% extends "loja/base.html" %}
+{% block titulo %}Camiseta {{ c.nome }} | SPELL{% endblock %}
+{% block resumo %}Camiseta {{ c.nome }} da SPELL.{% if c.descricao %} {{ c.descricao|truncatechars:120 }}{% endif %}{% endblock %}
+{% block corpo %}style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}"{% endblock %}
+
+{% block conteudo %}
+<article class="peca">
+  <section class="peca-visual" data-palco aria-label="Imagens da camiseta">
+    <div class="visor" data-visor>
+      {% if c.capa %}<img src="{{ c.capa.imagem.url }}" alt="{{ c.capa.legenda }}" data-foto>{% endif %}
+      {% if c.modelo_3d %}
+      <model-viewer src="{{ c.modelo_3d.url }}" alt="Camiseta {{ c.nome }} em 3D"
+        camera-controls disable-pan touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="-20deg 84deg 105%" min-camera-orbit="auto auto 40%" field-of-view="26deg"
+        shadow-intensity="0.9" shadow-softness="1" exposure="1.15" environment-image="neutral"></model-viewer>
+      {% endif %}
+    </div>
+    {% if c.modelo_3d %}
+    <div class="lados" data-lados role="group" aria-label="Lado da camiseta">
+      <button type="button" data-lado="0deg">Frente</button>
+      <button type="button" data-lado="180deg">Costas</button>
+    </div>
+    {% endif %}
+    <div class="miniaturas" role="group" aria-label="Escolha o que ver">
+      {% if c.modelo_3d %}<button type="button" data-ver-3d aria-pressed="true">3D</button>{% endif %}
+      {% for foto in c.fotos.all %}
+      <button type="button" data-ver-foto="{{ foto.imagem.url }}" data-legenda="{{ foto.legenda }}" aria-pressed="{% if not c.modelo_3d and forloop.first %}true{% else %}false{% endif %}">
+        <img src="{{ foto.imagem.url }}" alt="{{ foto.legenda }}">
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="peca-info">
+    {% if not c.publicada %}<p class="rascunho">Rascunho: só você vê esta página.</p>{% endif %}
+    <h1 class="letra-{{ c.letra }}" style="--letras: {{ c.letras }}">{{ c.nome }}</h1>
+    <p class="preco">{% include "loja/_preco.html" %}</p>
+    {% if c.descricao %}<div class="descricao">{{ c.descricao|linebreaks }}</div>{% endif %}
+
+    {% if c.tamanhos.all %}
+    <form data-comprar="{{ c.pk }}">
+      <fieldset>
+        <legend>Tamanho</legend>
+        <div class="tamanhos">
+          {% for t in c.tamanhos.all %}
+          <label {% if not t.disponivel %}title="Sem estoque"{% endif %}>
+            <input type="radio" name="tamanho" value="{{ t.nome }}" required {% if not t.disponivel %}disabled{% endif %}>
+            <span>{{ t.nome }}{% if not t.disponivel %}<span class="so-leitor"> sem estoque</span>{% endif %}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <button class="botao" {% if c.esgotada or not c.publicada %}disabled{% endif %}>{% if c.esgotada %}Esgotada{% else %}Colocar na sacola{% endif %}</button>
+    </form>
+    {% endif %}
+
+    {% if c.detalhes %}
+    <h2>Detalhes da peça</h2>
+    <dl>
+      {% for titulo, texto in c.detalhes %}<div><dt>{{ titulo|capfirst }}</dt><dd>{{ texto }}</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+
+    {% if c.tem_medidas %}
+    <h2>Medidas</h2>
+    <div class="rolar" tabindex="0" role="region" aria-label="Tabela de medidas">
+      <table>
+        <thead><tr><th scope="col">Tamanho</th><th scope="col">Largura</th><th scope="col">Comprimento</th><th scope="col">Manga</th></tr></thead>
+        <tbody>
+          {% for t in c.tamanhos.all %}
+          <tr><th scope="row">{{ t.nome }}</th><td>{% if t.largura %}{{ t.largura }} cm{% else %}-{% endif %}</td><td>{% if t.comprimento %}{{ t.comprimento }} cm{% else %}-{% endif %}</td><td>{% if t.manga %}{{ t.manga }} cm{% else %}-{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Meça uma camiseta sua esticada na mesa e compare.</p>
+    {% endif %}
+  </section>
+</article>
+
+{% if outras %}
+<nav class="trocar" aria-label="Outras camisetas">
+  {% for o in outras %}<a href="{{ o.get_absolute_url }}" style="--cor: {{ o.cor }}; --tinta: {{ o.tinta }}"><span class="letra-{{ o.letra }}">{{ o.nome }}</span></a>{% endfor %}
+</nav>
+{% endif %}
+{% endblock %}

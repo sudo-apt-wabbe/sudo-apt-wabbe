@@ -1,0 +1,1 @@
+{% load humanizar %}{% if c.esgotada %}Esgotada{% elif c.preco is not None %}{{ c.preco|reais }}{% else %}Preço sob consulta{% endif %}
