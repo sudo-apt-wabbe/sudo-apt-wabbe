@@ -20,14 +20,14 @@
       <a href="{% url 'inicio' %}#camisetas">Camisetas</a>
       <a href="{% url 'inicio' %}#como-comprar">Como comprar</a>
     </nav>
-    <button class="abrir-sacola" type="button" data-abrir-sacola>Sacola <span data-contador>0</span></button>
+    <button class="abrir-sacola" type="button" data-abrir-sacola>{% include "loja/_icone.html" with i="sacola" %}<span class="palavra">Sacola</span> <span data-contador>0</span></button>
   </header>
 
   <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 
   <footer class="rodape">
     <p class="lema">Sai dessa.</p>
-    <a href="https://www.instagram.com/{{ loja.instagram }}/" target="_blank" rel="noopener noreferrer">@{{ loja.instagram }} no Instagram</a>
+    <a href="https://www.instagram.com/{{ loja.instagram }}/" target="_blank" rel="noopener noreferrer">{% include "loja/_icone.html" with i="instagram" %}@{{ loja.instagram }} no Instagram</a>
     <img class="assinatura" src="{% static 'loja/logo.svg' %}" alt="SPELL">
   </footer>
 
@@ -35,13 +35,13 @@
           data-whatsapp="{{ loja.whatsapp }}" data-instagram="{{ loja.instagram }}">
     <div class="sacola-topo">
       <h2 id="titulo-sacola">Sua sacola</h2>
-      <button type="button" class="texto" data-fechar-sacola>Fechar</button>
+      <button type="button" class="texto" data-fechar-sacola>{% include "loja/_icone.html" with i="fechar" %}Fechar</button>
     </div>
     <p class="vazia" data-vazia>Nada aqui ainda. Escolha uma camiseta e um tamanho.</p>
     <ul data-itens></ul>
     <div class="sacola-fim" data-fim hidden>
       <p class="total"><span>Total</span> <strong data-total></strong></p>
-      <button type="button" class="botao" data-finalizar></button>
+      <button type="button" class="botao" data-finalizar>{% if loja.whatsapp %}{% include "loja/_icone.html" with i="whatsapp" %}{% else %}{% include "loja/_icone.html" with i="instagram" %}{% endif %}<span></span></button>
       <p class="nota" data-nota role="status"></p>
     </div>
   </dialog>

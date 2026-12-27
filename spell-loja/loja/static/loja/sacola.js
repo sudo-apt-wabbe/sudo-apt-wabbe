@@ -77,7 +77,7 @@
 
   const abrir = (endereco) => window.open(endereco, "_blank", "noopener,noreferrer");
 
-  achar("[data-finalizar]").textContent = whatsapp ? "Pedir pelo WhatsApp" : "Copiar pedido e abrir o Instagram";
+  achar("[data-finalizar] span").textContent = whatsapp ? "Pedir pelo WhatsApp" : "Copiar e abrir Instagram";
   achar("[data-finalizar]").addEventListener("click", async () => {
     if (whatsapp) {
       abrir(`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem())}`);

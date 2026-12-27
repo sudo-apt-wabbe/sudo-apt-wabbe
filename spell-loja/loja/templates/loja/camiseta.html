@@ -26,9 +26,9 @@
       {% endfor %}
     </div>
     <nav class="marcadores" aria-label="Partes da camiseta">
-      <button type="button" data-ir="0" aria-label="Camiseta inteira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4a3.500 3.500 0 0 1-7 0Z"/></svg></button>
+      <button type="button" data-ir="0" aria-label="Camiseta inteira">{% include "loja/_icone.html" with i="inteira" %}</button>
       {% for vista, titulo in c.historia %}
-      <button type="button" data-ir="{{ forloop.counter }}" aria-label="{{ titulo }}"><svg viewBox="0 0 24 24" aria-hidden="true">{% if vista == "frente" %}<path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4a3.500 3.500 0 0 1-7 0Z"/><path class="cheio" d="M10 10h4v4h-4z"/>{% elif vista == "costas" %}<path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4c-2 1-5 1-7 0Z"/><path class="cheio" d="M9 9h6v9H9z"/>{% elif vista == "mangas" %}<path d="M13 3 3 12l6 9 6-5V7"/><path d="m4.500 14.500 7-6.500M6.200 17l8-7"/>{% else %}<path d="M3 8h18v8H3zM7 8v4m4-4v3m4-3v4m3-4v3"/>{% endif %}</svg></button>
+      <button type="button" data-ir="{{ forloop.counter }}" aria-label="{{ titulo }}">{% include "loja/_icone.html" with i=vista %}</button>
       {% endfor %}
     </nav>
     <div class="barra-compra">
@@ -58,7 +58,7 @@
     </div>
     {% endif %}
     <div class="miniaturas" role="group" aria-label="Escolha o que ver">
-      {% if c.modelo_3d %}<button type="button" data-ver-3d aria-pressed="true">3D</button>{% endif %}
+      {% if c.modelo_3d %}<button type="button" data-ver-3d aria-pressed="true">{% include "loja/_icone.html" with i="3d" %}3D</button>{% endif %}
       {% for foto in c.fotos.all %}
       <button type="button" data-ver-foto="{{ foto.imagem.url }}" data-legenda="{{ foto.legenda }}" aria-pressed="{% if not c.modelo_3d and forloop.first %}true{% else %}false{% endif %}">
         <img src="{{ foto.imagem.url }}" alt="{{ foto.legenda }}">

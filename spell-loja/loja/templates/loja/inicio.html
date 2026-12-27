@@ -19,7 +19,7 @@
     <div class="controles" data-controles inert>
       <form class="busca" data-busca role="search">
         <label>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          {% include "loja/_icone.html" with i="busca" %}
           <span class="so-leitor">Buscar camiseta pelo nome</span>
           <input type="search" placeholder="Buscar camiseta" autocomplete="off" maxlength="40">
         </label>
@@ -27,8 +27,8 @@
         <p class="so-leitor" role="status" data-achados></p>
       </form>
 
-      <button class="seta seta-esquerda" type="button" data-mover="-1" aria-label="Camiseta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
-      <button class="seta seta-direita" type="button" data-mover="1" aria-label="Próxima camiseta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button class="seta seta-esquerda" type="button" data-mover="-1" aria-label="Camiseta anterior">{% include "loja/_icone.html" with i="seta" %}</button>
+      <button class="seta seta-direita" type="button" data-mover="1" aria-label="Próxima camiseta">{% include "loja/_icone.html" with i="seta" %}</button>
 
       <div class="destaque">
         <h2 data-nome aria-live="polite"></h2>
@@ -65,7 +65,7 @@
 
 {% if camisetas %}
 <section class="mural" data-mural aria-labelledby="titulo-mural">
-  <div class="tarja" aria-hidden="true"><div data-tarja>{% for i in "12345678" %}<span>Sai dessa</span>{% endfor %}</div></div>
+  <div class="tarja" aria-hidden="true"><div data-tarja>{% for i in "12345678" %}<span>Sai dessa{% include "loja/_icone.html" with i="estrela" %}</span>{% endfor %}</div></div>
   <h2 id="titulo-mural">Olha de perto</h2>
   <ul data-paineis>
     {% for c in camisetas %}{% with foto=c.foto_de_perto %}{% if foto %}
@@ -83,9 +83,9 @@
 <section class="como" id="como-comprar">
   <h2>Como comprar</h2>
   <ol>
-    <li><h3>Escolha</h3><p>Gire a camiseta, veja as fotos e confira os detalhes.</p></li>
-    <li><h3>Coloque na sacola</h3><p>Selecione o tamanho e junte tudo o que você quiser.</p></li>
-    <li><h3>Mande o pedido</h3><p>O site prepara a mensagem {% if loja.whatsapp %}no WhatsApp{% else %}para você colar no Instagram{% endif %}. A gente combina pagamento e entrega por lá.</p></li>
+    <li>{% include "loja/_icone.html" with i="estrela" %}<h3>Escolha</h3><p>Gire a camiseta, veja as fotos e confira os detalhes.</p></li>
+    <li>{% include "loja/_icone.html" with i="estrela" %}<h3>Coloque na sacola</h3><p>Selecione o tamanho e junte tudo o que você quiser.</p></li>
+    <li>{% include "loja/_icone.html" with i="estrela" %}<h3>Mande o pedido</h3><p>O site prepara a mensagem {% if loja.whatsapp %}no WhatsApp{% else %}para você colar no Instagram{% endif %}. A gente combina pagamento e entrega por lá.</p></li>
   </ol>
 </section>
 {% endblock %}
