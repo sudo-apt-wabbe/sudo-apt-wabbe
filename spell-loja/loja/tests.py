@@ -44,6 +44,21 @@ class LojaTest(TestCase):
         self.assertContains(self.client.get("/"), "Teste")
         self.assertContains(self.client.get("/camiseta/teste/"), "Preço sob consulta")
 
+    def test_historia_so_conta_o_que_foi_preenchido(self):
+        self.assertEqual(self.peca.historia, [])
+        self.peca.estampa_costas = "Dragão"
+        self.peca.modelagem = "Oversized."
+        self.peca.tecido = "Algodão"
+        self.assertEqual(self.peca.historia, [
+            ("costas", "Nas costas", "Dragão"),
+            ("caimento", "No corpo", "Oversized. Algodão"),
+        ])
+        # Sem modelo 3D a página abre direto nos dados da peça.
+        self.assertNotContains(self.client.get("/camiseta/teste/"), "data-historia")
+        self.peca.modelo_3d.name = "modelos/teste.glb"
+        self.peca.save()
+        self.assertContains(self.client.get("/camiseta/teste/"), 'data-parada="costas"')
+
     def test_loja_vazia_abre(self):
         Camiseta.objects.all().delete()
         self.assertEqual(self.client.get("/").status_code, 200)

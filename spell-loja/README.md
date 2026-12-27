@@ -50,6 +50,10 @@ rode `python manage.py criar_admin` com o mesmo usuário para gerar tudo de novo
 | `loja/templates/loja/` | HTML |
 | `loja/static/loja/` | CSS, JavaScript e fontes |
 | `loja/static/loja/roleta.js` | Roleta 3D da página inicial (os ajustes ficam no começo do arquivo) |
+| `loja/static/loja/historia.js` | Página da camiseta que gira com a rolagem (ângulo e zoom de cada parada no começo do arquivo) |
+| `loja/static/loja/camiseta3d.js` | Carregamento e luz das camisetas, usado pelas duas páginas acima |
+| `loja/static/loja/estrela.js` | Estrela de vidro e anéis |
+| `loja/static/loja/mural.js` | Fileira de fotos da página inicial |
 
 Rodar os testes: `python manage.py test`
 

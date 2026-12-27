@@ -1,10 +1,11 @@
 // Roleta 3D da página inicial.
 // Rolar a página gira a roleta: cada PASSO de rolagem troca a camiseta em destaque.
+import { Color, Group, PerspectiveCamera, Raycaster, Scene, Vector2 } from "./vendor/three-loja.min.js";
 import {
-  ACESFilmicToneMapping, Box3, Color, DirectionalLight, DoubleSide, DRACOLoader, GLTFLoader, Group,
-  HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene,
-  SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
-} from "./vendor/three-loja.min.js";
+  acenderLuzes, aproximar, criarDesenhista, criarFaiscas, criarLeitor, limitar, novaCor, novaLuz, resto,
+  semMovimento, suavizar, telaPequena, vestirLuz,
+} from "./camiseta3d.js";
+import { criarEstrela, criarPortal } from "./estrela.js";
 
 // ---------- Ajustes que você pode mexer ----------
 const PASSO_MOUSE = 200;      // quantos pixels de rolagem trocam de camiseta (mouse)
@@ -22,12 +23,8 @@ const camisetas = [...document.querySelectorAll("[data-camiseta]")].map((link) =
   preco: link.querySelector("[data-preco]").textContent.trim(),
 }));
 const total = camisetas.length;
-const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let desenhista = null;
-try {
-  desenhista = new WebGLRenderer({ canvas: achar("[data-tela]"), alpha: true, antialias: true });
-} catch { /* sem 3D neste aparelho: a lista comum continua na tela */ }
+const desenhista = criarDesenhista(achar("[data-tela]")); // null = sem 3D: a lista comum continua na tela
 if (desenhista) ligar();
 
 function ligar() {
@@ -38,10 +35,6 @@ function ligar() {
   const controles = achar("[data-controles]");
   const abertura = achar("[data-abertura]");
   const convite = achar("[data-convite]");
-  const resto = (n, d) => ((n % d) + d) % d;
-  const limitar = (n, min, max) => Math.min(Math.max(n, min), max);
-  // Aproxima "de" até "ate" na mesma velocidade em telas de 60 ou 144 Hz.
-  const aproximar = (de, ate, forca, dt) => (semMovimento ? ate : de + (ate - de) * (1 - Math.exp(-forca * dt)));
   // Lê uma lista de valores em posições quebradas: 0.5 fica entre o 1º e o 2º.
   const entre = (lista, d) => {
     const i = Math.min(Math.floor(d), lista.length - 1);
@@ -50,66 +43,21 @@ function ligar() {
   };
 
   // ---------- Cena ----------
-  desenhista.outputColorSpace = SRGBColorSpace;
-  desenhista.toneMapping = ACESFilmicToneMapping;
   const cena = new Scene();
   const camera = new PerspectiveCamera(26, 1, 0.1, 40);
-  cena.add(new HemisphereLight(0xffffff, 0x555560, 1.6));
-  const principal = new DirectionalLight(0xffffff, 3.2);
-  principal.position.set(1.2, 2.6, 3);
-  cena.add(principal);
-
-  const corDaLuz = { value: new Color(COR_ABERTURA) };
-
-  // Acrescenta ao material a luz que vem de trás: brilha só na borda da peça.
-  const prepararMaterial = (original, luz) => {
-    const material = original.isMeshStandardMaterial
-      ? original.clone()
-      : new MeshStandardMaterial({ map: original.map, color: original.color, side: original.side });
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { corDaLuz, frente: luz.frente, contorno: luz.contorno });
-      shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", "uniform vec3 corDaLuz; uniform float frente; uniform float contorno;\nvoid main() {")
-        .replace("#include <opaque_fragment>", `
-          float borda = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);
-          vec3 banho = mix(vec3(1.0), corDaLuz * 1.5, (1.0 - frente) * 0.9); // as vizinhas pegam a cor da luz
-          outgoingLight = outgoingLight * banho * frente + corDaLuz * borda * contorno * 3.0;
-          #include <opaque_fragment>`);
-    };
-    material.customProgramCacheKey = () => "spell-luz-de-tras";
-    return material;
-  };
+  acenderLuzes(cena);
+  const corDaLuz = novaCor(COR_ABERTURA);
+  const imagemLogo = abertura.querySelector("img");
+  const estrela = criarEstrela(imagemLogo, novaCor(COR_ABERTURA));
+  const portal = criarPortal(corDaLuz);
+  const faiscas = criarFaiscas(corDaLuz, telaPequena ? 40 : 90);
+  cena.add(estrela, portal, faiscas);
 
   // ---------- Carregar as camisetas ----------
-  const leitor3d = new GLTFLoader().setDRACOLoader(
-    new DRACOLoader().setDecoderPath(document.getElementById("roleta-js").dataset.draco));
-  const leitorFoto = new TextureLoader();
+  const ler = criarLeitor(document.getElementById("roleta-js").dataset.draco);
   const modelos = new Map(); // guarda o que já baixou
-
   const baixar = (i) => {
-    if (!modelos.has(i)) {
-      const { modelo, foto } = camisetas[i];
-      const comFoto = async () => {
-        if (!foto) return new Group();
-        const map = await leitorFoto.loadAsync(foto);
-        map.colorSpace = SRGBColorSpace;
-        const proporcao = map.image.width / map.image.height;
-        return new Mesh(new PlaneGeometry(proporcao, 1), new MeshStandardMaterial({ map, side: DoubleSide }));
-      };
-      const pedido = modelo ? leitor3d.loadAsync(modelo).then((glb) => glb.scene).catch(comFoto) : comFoto();
-      modelos.set(i, pedido.then((objeto) => {
-        // Deixa toda camiseta do mesmo tamanho e no centro, não importa como foi exportada.
-        const caixa = new Box3().setFromObject(objeto);
-        const medida = caixa.getSize(new Vector3());
-        const centro = caixa.getCenter(new Vector3());
-        const escala = 1 / Math.max(medida.y, medida.x * 0.8, 0.001);
-        objeto.position.sub(centro);
-        const grupo = new Group();
-        grupo.scale.setScalar(escala);
-        grupo.add(objeto);
-        return grupo;
-      }).catch(() => new Group()));
-    }
+    if (!modelos.has(i)) modelos.set(i, ler(camisetas[i]).catch(() => new Group()));
     return modelos.get(i);
   };
 
@@ -119,7 +67,7 @@ function ligar() {
   const lugares = Array.from({ length: lado * 2 + 1 }, () => {
     const base = new Group();
     cena.add(base);
-    return { base, numero: null, prontos: new Map(), angulo: 0, luz: { frente: { value: 0 }, contorno: { value: 0 } } };
+    return { base, numero: null, prontos: new Map(), angulo: 0, luz: novaLuz(corDaLuz) };
   });
 
   const ocupar = async (lugar, numero) => {
@@ -130,20 +78,14 @@ function ligar() {
     const modelo = await baixar(i);
     if (lugar.numero !== numero) return; // a roleta girou enquanto baixava
     if (!lugar.prontos.has(i)) {
-      const copia = modelo.clone();
-      copia.traverse((parte) => {
-        if (!parte.isMesh) return;
-        parte.material = Array.isArray(parte.material)
-          ? parte.material.map((m) => prepararMaterial(m, lugar.luz))
-          : prepararMaterial(parte.material, lugar.luz);
-      });
+      const copia = vestirLuz(modelo.clone(), lugar.luz);
       lugar.prontos.set(i, copia);
     }
     lugar.base.add(lugar.prontos.get(i));
   };
 
   // ---------- Rolagem -> camiseta ----------
-  const passo = matchMedia("(pointer: coarse)").matches ? PASSO_TOQUE : PASSO_MOUSE;
+  const passo = telaPequena ? PASSO_TOQUE : PASSO_MOUSE;
   secao.style.setProperty("--rolagem", `${passo * total}px`);
 
   const lerRolagem = () => {
@@ -188,18 +130,27 @@ function ligar() {
   let mostrada = lerRolagem().posicao;
   let antes = performance.now();
   let alturaVisivel = 2;
+  let distancia = 4;
   let ligada = false;
   let arrastando = null;
   const corAlvo = new Color();
 
+  // A cena acompanha o mouse de leve.
+  const olhar = { x: 0, y: 0, alvoX: 0, alvoY: 0 };
+  if (!telaPequena && !semMovimento) {
+    addEventListener("pointermove", (evento) => {
+      olhar.alvoX = evento.clientX / innerWidth - 0.5;
+      olhar.alvoY = evento.clientY / innerHeight - 0.5;
+    });
+  }
+
   const ajustarTela = () => {
     const { clientWidth: largura, clientHeight: altura } = tela;
     if (!largura || !altura) return;
-    desenhista.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     desenhista.setSize(largura, altura, false);
     camera.aspect = largura / altura;
     alturaVisivel = Math.max(1.95, 1.5 / camera.aspect);
-    camera.position.set(0, 0, alturaVisivel / 2 / Math.tan((camera.fov * Math.PI) / 360));
+    distancia = alturaVisivel / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.updateProjectionMatrix();
   };
 
@@ -222,8 +173,8 @@ function ligar() {
     const naRoleta = entrada > 0.75;
     controles.inert = !naRoleta;
     controles.classList.toggle("visivel", naRoleta);
-    abertura.style.opacity = limitar(1 - entrada * 1.5, 0, 1);
-    abertura.style.transform = `translateY(${-entrada * 35}%) scale(${1 + entrada * 0.35})`;
+    abertura.style.opacity = limitar(1.15 - entrada * 1.9, 0, 1);
+    abertura.style.transform = `scale(${1 + entrada * entrada * 1.4})`;
     convite.style.opacity = limitar(1 - entrada * 4, 0, 1);
     convite.inert = entrada > 0.25;
 
@@ -233,7 +184,35 @@ function ligar() {
     document.body.style.setProperty("--tinta", entrada > 0.5 ? c.tinta : "#0b0b0c");
     corDaLuz.value.lerp(corAlvo.set(cor), semMovimento ? 1 : 1 - Math.exp(-5 * dt));
 
-    const suave = entrada * entrada * (3 - 2 * entrada);
+    const suave = suavizar(entrada);
+    olhar.x = aproximar(olhar.x, olhar.alvoX, 4, dt);
+    olhar.y = aproximar(olhar.y, olhar.alvoY, 4, dt);
+    camera.position.set(olhar.x * 0.35, -olhar.y * 0.2, distancia);
+    camera.lookAt(0, 0, 0);
+
+    // A estrela gira em cima da logo e, ao rolar, se fecha no ponto de onde a camiseta aparece.
+    const segundos = semMovimento ? 0 : agora / 1000;
+    const tamanho = Math.min(alturaVisivel * 0.36, alturaVisivel * camera.aspect * 0.46) * (1 - suavizar(limitar(entrada * 1.35, 0, 1)));
+    estrela.visible = tamanho > 0.004;
+    if (estrela.visible) {
+      const area = imagemLogo.getBoundingClientRect();
+      const palco = tela.getBoundingClientRect();
+      estrela.scale.setScalar(tamanho);
+      estrela.position.y = alturaVisivel * (telaPequena ? 0.1 : 0.05);
+      estrela.rotation.set(Math.sin(segundos * 0.5) * 0.18 - olhar.y * 0.6, segundos * 0.45 + olhar.x * 1.5 + entrada * 7, Math.sin(segundos * 0.35) * 0.08 + entrada * 1.2);
+      const u = estrela.material.uniforms;
+      u.area.value.set(area.left - palco.left, area.top - palco.top, area.width, area.height);
+      u.tela.value.set(palco.width, palco.height);
+      u.densidade.value = desenhista.getPixelRatio();
+    }
+    portal.visible = suave > 0.02;
+    portal.material.uniforms.forca.value = suave;
+    portal.children.forEach((anel, i) => {
+      anel.scale.setScalar((0.55 + suave * 0.45) * (1 + (semMovimento ? 0 : Math.sin(segundos * 1.4 - i * 0.7) * 0.018)));
+    });
+    faiscas.material.uniforms.tempo.value = segundos;
+    faiscas.material.uniforms.escala.value = tela.clientHeight * desenhista.getPixelRatio() * 0.085;
+
     const meio = Math.round(mostrada);
     for (let k = -lado; k <= lado; k++) {
       const numero = meio + k;
@@ -243,24 +222,25 @@ function ligar() {
       const d = numero - mostrada; // 0 = no centro, 1 = vizinha da direita...
       const longe = Math.abs(d);
       const perto = limitar(1 - longe, 0, 1);
-      const arco = d * 0.3;
-      const raio = 3.1 + (1 - suave) * 5; // na abertura as outras ficam fora da tela
+      const arco = d * 0.29;
+      const raio = 3.15 + (1 - suave) * 1.2;
+      const onda = Math.sin(numero * 2.2) * 0.075 * (1 - perto); // umas mais altas, outras mais baixas
       lugar.base.position.set(
         Math.sin(arco) * raio,
-        0.05 - 0.08 * (1 - perto) - (1 - suave) * 0.26 + (semMovimento ? 0 : Math.sin(agora / 1100 + numero) * 0.012),
+        0.1 - 0.07 * (1 - perto) + onda - (1 - suave) * (alturaVisivel * 0.5 + 0.16 + 0.1 * Math.min(longe, 2)) + (semMovimento ? 0 : Math.sin(agora / 1100 + numero) * 0.012),
         (Math.cos(arco) - 1) * raio - (1 - perto) * 0.35);
-      lugar.base.scale.setScalar((0.78 + perto * 0.26) * (0.92 + suave * 0.08));
+      lugar.base.scale.setScalar(0.66 + perto * 0.36);
 
       // A camiseta em destaque gira para mostrar as costas. As outras voltam a olhar para a frente.
       if (longe < 0.35 && naRoleta && !semMovimento && !arrastando) {
         // Devagar de frente e de costas, onde estão as estampas, e rápido de lado.
         lugar.angulo += GIRO * (0.35 + 1.5 * Math.sin(lugar.angulo) ** 2) * dt;
       } else if (longe >= 0.35) lugar.angulo = aproximar(lugar.angulo, Math.round(lugar.angulo / (2 * Math.PI)) * 2 * Math.PI, 5, dt);
-      lugar.base.rotation.set(0, lugar.angulo - arco * 0.9 - 0.25 * perto, -d * 0.07);
+      lugar.base.rotation.set(0, lugar.angulo - arco * 0.9 - 0.25 * perto, -d * 0.05 + onda * 0.9);
 
       const mistura = 0.1 + 0.9 * suave;
       lugar.luz.frente.value = entre(LUZ, longe) * (longe < 0.5 ? mistura : suave);
-      lugar.luz.contorno.value = entre(CONTORNO, longe) * (longe < 0.5 ? 1 : suave);
+      lugar.luz.contorno.value = entre(CONTORNO, longe) * (longe < 0.5 ? 1 : 0.6 + 0.4 * suave);
     }
     desenhista.render(cena, camera);
   };

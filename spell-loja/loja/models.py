@@ -140,6 +140,24 @@ class Camiseta(models.Model):
         return max(len(self.nome), 4)
 
     @property
+    def foto_de_perto(self):
+        """A última foto da camiseta, usada no mural da página inicial."""
+        fotos = list(self.fotos.all())
+        return fotos[-1] if fotos else None
+
+    @property
+    def historia(self):
+        """Paradas da camiseta 3D na página dela: (vista, título, texto). Campo vazio não vira parada."""
+        caimento = ". ".join(t.strip().rstrip(".") for t in (self.modelagem, self.tecido) if t)
+        paradas = [
+            ("frente", "Na frente", self.estampa_frente),
+            ("costas", "Nas costas", self.estampa_costas),
+            ("mangas", "Nas mangas", self.estampa_mangas),
+            ("caimento", "No corpo", caimento),
+        ]
+        return [parada for parada in paradas if parada[2]]
+
+    @property
     def detalhes(self):
         campos = [
             "estampa_frente", "estampa_costas", "estampa_mangas", "cor_tecido",

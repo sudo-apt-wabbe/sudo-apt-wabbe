@@ -26,9 +26,9 @@
   <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 
   <footer class="rodape">
-    <p class="marca"><img src="{% static 'loja/logo.svg' %}" alt="SPELL"></p>
     <p class="lema">Sai dessa.</p>
     <a href="https://www.instagram.com/{{ loja.instagram }}/" target="_blank" rel="noopener noreferrer">@{{ loja.instagram }} no Instagram</a>
+    <img class="assinatura" src="{% static 'loja/logo.svg' %}" alt="SPELL">
   </footer>
 
   <dialog class="sacola" id="sacola" aria-labelledby="titulo-sacola"

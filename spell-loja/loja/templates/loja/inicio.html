@@ -1,7 +1,8 @@
 {% extends "loja/base.html" %}
 {% load static %}
 {% block titulo %}SPELL | Camisetas{% endblock %}
-{% block scripts %}{% if camisetas %}<script src="{% static 'loja/roleta.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" type="module" id="roleta-js"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if camisetas %}<script src="{% static 'loja/roleta.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" type="module" id="roleta-js"></script>
+  <script src="{% static 'loja/mural.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block conteudo %}
 {% if camisetas %}
@@ -9,6 +10,7 @@
 <section class="roleta" data-roleta aria-label="Roleta de camisetas" hidden>
   <div class="ancora" id="camisetas"></div>
   <div class="cena">
+    <div class="parede" aria-hidden="true"></div>
     <div class="luz" aria-hidden="true"></div>
     <h1 class="abertura" data-abertura><img src="{% static 'loja/logo.svg' %}" alt="SPELL"></h1>
     <canvas data-tela aria-hidden="true"></canvas>
@@ -60,6 +62,23 @@
   <p>O próximo drop está a caminho. Acompanhe no Instagram.</p>
   {% endif %}
 </section>
+
+{% if camisetas %}
+<section class="mural" data-mural aria-labelledby="titulo-mural">
+  <div class="tarja" aria-hidden="true"><div data-tarja>{% for i in "12345678" %}<span>Sai dessa</span>{% endfor %}</div></div>
+  <h2 id="titulo-mural">Olha de perto</h2>
+  <ul data-paineis>
+    {% for c in camisetas %}{% with foto=c.foto_de_perto %}{% if foto %}
+    <li>
+      <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}">
+        <img src="{{ foto.imagem.url }}" alt="{{ foto.legenda }}" loading="lazy" draggable="false">
+        <span class="letra-{{ c.letra }}">{{ c.nome }}</span>
+      </a>
+    </li>
+    {% endif %}{% endwith %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 <section class="como" id="como-comprar">
   <h2>Como comprar</h2>
