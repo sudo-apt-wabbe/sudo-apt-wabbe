@@ -1,7 +1,10 @@
 """Coloca as 5 camisetas do Instagram no site: python manage.py carregar_exemplo
 
+Para trocar as 5 pela versão mais nova: python manage.py carregar_exemplo --refazer
+
 As fotos vêm dos posts, e as estampas dos modelos 3D foram tiradas delas.
 """
+from decimal import Decimal
 from pathlib import Path
 
 from django.core.files import File
@@ -11,6 +14,10 @@ from django.db import transaction
 from loja.models import Camiseta, Configuracao, Foto
 
 EXEMPLOS = Path(__file__).resolve().parents[2] / "exemplo"
+
+# Valores ilustrativos, só para ver o site com preço.
+PRECO = Decimal("119.99")
+PRECO_ANTIGO = Decimal("149.99")
 
 VISTAS = ["costas e frente", "costas", "frente", "estampa das costas de perto"]
 MANGAS = "Código de barras com SAI DESSA em volta das duas mangas"
@@ -52,14 +59,23 @@ CAMISETAS = [
 class Command(BaseCommand):
     help = "Carrega as camisetas de exemplo em um site vazio."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--refazer", action="store_true",
+            help="Apaga só as 5 camisetas de exemplo (e o que você mudou nelas) e carrega de novo.",
+        )
+
     def handle(self, *args, **options):
-        if Camiseta.objects.exists():
-            raise CommandError("O site já tem camisetas. Não mexi em nada.")
+        exemplos = Camiseta.objects.filter(slug__in=[dados["slug"] for dados in CAMISETAS])
+        if not options["refazer"] and Camiseta.objects.exists():
+            raise CommandError("O site já tem camisetas. Não mexi em nada. Para trocar os exemplos, use --refazer.")
 
         with transaction.atomic():
+            exemplos.delete()
             Configuracao.atual().save()
             for ordem, dados in enumerate(CAMISETAS):
-                camiseta = Camiseta(ordem=ordem, publicada=True, estampa_mangas=MANGAS, **dados)
+                camiseta = Camiseta(ordem=ordem, publicada=True, estampa_mangas=MANGAS,
+                                    preco=PRECO, preco_antigo=PRECO_ANTIGO, **dados)
                 with open(EXEMPLOS / f"{camiseta.slug}.glb", "rb") as modelo:
                     camiseta.modelo_3d = File(modelo)
                     camiseta.full_clean()

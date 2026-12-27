@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
@@ -81,6 +82,15 @@ class Camiseta(models.Model):
         validators=[MinValueValidator(0)],
         help_text='Vazio: o site mostra "Preço sob consulta".',
     )
+    preco_antigo = models.DecimalField(
+        "preço antes da promoção (R$)",
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text="Aparece riscado ao lado do preço. Vazio: sem promoção. Use só um preço que a peça já teve de verdade.",
+    )
     descricao = models.TextField("descrição", max_length=600, blank=True)
     publicada = models.BooleanField(
         default=False, help_text="Desmarcada: só você vê, enquanto estiver no painel."
@@ -145,17 +155,20 @@ class Camiseta(models.Model):
         fotos = list(self.fotos.all())
         return fotos[-1] if fotos else None
 
+    def clean(self):
+        if self.preco_antigo is not None and (self.preco is None or self.preco_antigo <= self.preco):
+            raise ValidationError({"preco_antigo": "O preço antigo precisa ser maior que o preço atual."})
+
     @property
     def historia(self):
-        """Paradas da camiseta 3D na página dela: (vista, título, texto). Campo vazio não vira parada."""
-        caimento = ". ".join(t.strip().rstrip(".") for t in (self.modelagem, self.tecido) if t)
+        """Paradas da camiseta 3D na página dela: (vista, título). Campo vazio não vira parada."""
         paradas = [
             ("frente", "Na frente", self.estampa_frente),
             ("costas", "Nas costas", self.estampa_costas),
             ("mangas", "Nas mangas", self.estampa_mangas),
-            ("caimento", "No corpo", caimento),
+            ("caimento", "No corpo", self.modelagem or self.tecido),
         ]
-        return [parada for parada in paradas if parada[2]]
+        return [(vista, titulo) for vista, titulo, preenchido in paradas if preenchido]
 
     @property
     def detalhes(self):

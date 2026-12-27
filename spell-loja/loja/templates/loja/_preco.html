@@ -1,1 +1,1 @@
-{% load humanizar %}{% if c.esgotada %}Esgotada{% elif c.preco is not None %}{{ c.preco|reais }}{% else %}Preço sob consulta{% endif %}
+{% load humanizar %}{% if c.esgotada %}Esgotada{% elif c.preco is not None %}{% if c.preco_antigo %}<s><span class="so-leitor">De </span>{{ c.preco_antigo|reais }}</s><span class="so-leitor"> por</span> {% endif %}<b>{{ c.preco|reais }}</b>{% else %}Preço sob consulta{% endif %}

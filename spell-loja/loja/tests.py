@@ -48,16 +48,28 @@ class LojaTest(TestCase):
         self.assertEqual(self.peca.historia, [])
         self.peca.estampa_costas = "Dragão"
         self.peca.modelagem = "Oversized."
-        self.peca.tecido = "Algodão"
         self.assertEqual(self.peca.historia, [
-            ("costas", "Nas costas", "Dragão"),
-            ("caimento", "No corpo", "Oversized. Algodão"),
+            ("costas", "Nas costas"),
+            ("caimento", "No corpo"),
         ])
         # Sem modelo 3D a página abre direto nos dados da peça.
         self.assertNotContains(self.client.get("/camiseta/teste/"), "data-historia")
         self.peca.modelo_3d.name = "modelos/teste.glb"
         self.peca.save()
         self.assertContains(self.client.get("/camiseta/teste/"), 'data-parada="costas"')
+
+    def test_promocao(self):
+        self.peca.preco, self.peca.preco_antigo = 119.99, 149.99
+        self.peca.save()
+        self.assertContains(self.client.get("/camiseta/teste/"), "149,99</s>")
+        self.peca.preco_antigo = 100
+        with self.assertRaises(ValidationError):
+            self.peca.clean()
+
+    def test_refazer_exemplos_nao_apaga_as_outras(self):
+        call_command("carregar_exemplo", refazer=True, verbosity=0)
+        call_command("carregar_exemplo", refazer=True, verbosity=0)
+        self.assertEqual(Camiseta.objects.count(), 6)
 
     def test_loja_vazia_abre(self):
         Camiseta.objects.all().delete()

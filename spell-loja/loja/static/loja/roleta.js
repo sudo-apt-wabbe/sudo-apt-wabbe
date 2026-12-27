@@ -5,12 +5,14 @@ import {
   acenderLuzes, aproximar, criarDesenhista, criarFaiscas, criarLeitor, limitar, novaCor, novaLuz, resto,
   semMovimento, suavizar, telaPequena, vestirLuz,
 } from "./camiseta3d.js";
+import { criarRajadas, DIRECAO, FORCA } from "./vento.js";
 import { criarEstrela, criarPortal } from "./estrela.js";
 
 // ---------- Ajustes que você pode mexer ----------
 const PASSO_MOUSE = 200;      // quantos pixels de rolagem trocam de camiseta (mouse)
 const PASSO_TOQUE = 260;      // o mesmo, no celular
 const GIRO = 1;               // velocidade do giro da camiseta em destaque (2 = dobro)
+const BRILHO = 0.62;           // luz colorida: fundo, contorno da camiseta e anéis (1 = bem forte)
 const COR_ABERTURA = "#ff0f57";
 const LUZ = [1, 0.42, 0.05, 0.02];     // luz na frente: destaque, vizinhas, demais
 const CONTORNO = [1, 0.85, 0.16, 0.06]; // luz de trás, que desenha o contorno
@@ -20,7 +22,7 @@ const achar = (seletor) => secao.querySelector(seletor);
 const camisetas = [...document.querySelectorAll("[data-camiseta]")].map((link) => ({
   ...link.dataset,
   link: link.href,
-  preco: link.querySelector("[data-preco]").textContent.trim(),
+  preco: link.querySelector("[data-preco]"),
 }));
 const total = camisetas.length;
 
@@ -29,6 +31,7 @@ if (desenhista) ligar();
 
 function ligar() {
   secao.hidden = false;
+  achar(".luz").style.opacity = BRILHO;
   document.querySelector("[data-lista]").hidden = true;
 
   const tela = desenhista.domElement;
@@ -51,7 +54,8 @@ function ligar() {
   const estrela = criarEstrela(imagemLogo, novaCor(COR_ABERTURA));
   const portal = criarPortal(corDaLuz);
   const faiscas = criarFaiscas(corDaLuz, telaPequena ? 40 : 90);
-  cena.add(estrela, portal, faiscas);
+  const rajadas = criarRajadas(corDaLuz);
+  cena.add(estrela, portal, faiscas, rajadas);
 
   // ---------- Carregar as camisetas ----------
   const ler = criarLeitor(document.getElementById("roleta-js").dataset.draco);
@@ -111,7 +115,7 @@ function ligar() {
     nome.textContent = c.nome;
     nome.className = `letra-${c.letra}`;
     nome.style.setProperty("--letras", c.letras);
-    achar("[data-preco]").textContent = c.preco;
+    achar("[data-preco]").replaceChildren(...c.preco.cloneNode(true).childNodes);
     achar("[data-ver]").href = c.link;
     achar("[data-ver]").setAttribute("aria-label", `Ver camiseta ${c.nome}`);
   };
@@ -206,11 +210,15 @@ function ligar() {
       u.densidade.value = desenhista.getPixelRatio();
     }
     portal.visible = suave > 0.02;
-    portal.material.uniforms.forca.value = suave;
+    portal.material.uniforms.forca.value = suave * BRILHO;
     portal.children.forEach((anel, i) => {
       anel.scale.setScalar((0.55 + suave * 0.45) * (1 + (semMovimento ? 0 : Math.sin(segundos * 1.4 - i * 0.7) * 0.018)));
     });
     faiscas.material.uniforms.tempo.value = segundos;
+    faiscas.material.uniforms.sopro.value += suave * dt * 0.35;
+    rajadas.visible = suave > 0.3 && !semMovimento;
+    rajadas.material.uniforms.tempo.value = segundos;
+    rajadas.material.uniforms.forca.value = suave;
     faiscas.material.uniforms.escala.value = tela.clientHeight * desenhista.getPixelRatio() * 0.085;
 
     const meio = Math.round(mostrada);
@@ -238,9 +246,17 @@ function ligar() {
       } else if (longe >= 0.35) lugar.angulo = aproximar(lugar.angulo, Math.round(lugar.angulo / (2 * Math.PI)) * 2 * Math.PI, 5, dt);
       lugar.base.rotation.set(0, lugar.angulo - arco * 0.9 - 0.25 * perto, -d * 0.05 + onda * 0.9);
 
+      // O vento vem sempre do mesmo lado da tela, mesmo com a camiseta girando.
+      const giro = lugar.base.rotation.y;
+      lugar.luz.vento.value = semMovimento ? 0 : FORCA * suave * suavizar(perto);
+      lugar.luz.tempo.value = segundos;
+      lugar.luz.rumo.value.set(
+        DIRECAO[0] * Math.cos(giro) - DIRECAO[1] * Math.sin(giro), 0,
+        DIRECAO[0] * Math.sin(giro) + DIRECAO[1] * Math.cos(giro));
+
       const mistura = 0.1 + 0.9 * suave;
       lugar.luz.frente.value = entre(LUZ, longe) * (longe < 0.5 ? mistura : suave);
-      lugar.luz.contorno.value = entre(CONTORNO, longe) * (longe < 0.5 ? 1 : 0.6 + 0.4 * suave);
+      lugar.luz.contorno.value = BRILHO * entre(CONTORNO, longe) * (longe < 0.5 ? 1 : 0.6 + 0.4 * suave);
     }
     desenhista.render(cena, camera);
   };

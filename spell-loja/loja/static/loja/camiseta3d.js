@@ -4,6 +4,7 @@ import {
   DRACOLoader, GLTFLoader, Group, HemisphereLight, Mesh, MeshStandardMaterial, PlaneGeometry, Points, ShaderMaterial,
   SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
 } from "./vendor/three-loja.min.js";
+import { SOPRO_NO_TECIDO } from "./vento.js";
 
 export const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const telaPequena = matchMedia("(pointer: coarse)").matches;
@@ -36,13 +37,17 @@ export function acenderLuzes(cena) {
 }
 
 // Acrescenta ao material a luz que vem de trás: brilha só na borda da peça.
-// "luz" tem { cor, frente, contorno }, cada um no formato { value: ... }.
-function prepararMaterial(original, luz) {
+// "luz" tem { cor, frente, contorno, vento, rumo, tempo }, cada um no formato { value: ... }.
+function prepararMaterial(original, luz, matriz) {
   const material = original.isMeshStandardMaterial
     ? original.clone()
     : new MeshStandardMaterial({ map: original.map, color: original.color, side: original.side });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { corDaLuz: luz.cor, frente: luz.frente, contorno: luz.contorno });
+    Object.assign(shader.uniforms, { corDaLuz: luz.cor, frente: luz.frente, contorno: luz.contorno, vento: luz.vento, rumo: luz.rumo, tempo: luz.tempo, paraPeca: { value: matriz } });
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", `${SOPRO_NO_TECIDO}\nvoid main() {`)
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvec3 soprado = position;\nif (vento > 0.001) soprar(soprado, objectNormal);")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = soprado;");
     shader.fragmentShader = shader.fragmentShader
       .replace("void main() {", "uniform vec3 corDaLuz; uniform float frente; uniform float contorno;\nvoid main() {")
       .replace("#include <opaque_fragment>", `
@@ -60,11 +65,13 @@ function prepararMaterial(original, luz) {
 }
 
 export function vestirLuz(objeto, luz) {
+  objeto.updateMatrixWorld(true);
   objeto.traverse((parte) => {
     if (!parte.isMesh) return;
+    const matriz = parte.matrixWorld.clone(); // leva o ponto para a medida padrão: camiseta com altura 1
     parte.material = Array.isArray(parte.material)
-      ? parte.material.map((m) => prepararMaterial(m, luz))
-      : prepararMaterial(parte.material, luz);
+      ? parte.material.map((m) => prepararMaterial(m, luz, matriz))
+      : prepararMaterial(parte.material, luz, matriz);
   });
   return objeto;
 }
@@ -131,14 +138,15 @@ export function criarFaiscas(cor, quantas = 70) {
   forma.setAttribute("semente", new BufferAttribute(sementes, 1));
   const material = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { cor, tempo: { value: 0 }, forca: { value: 1 }, escala: { value: 1 } },
+    uniforms: { cor, tempo: { value: 0 }, sopro: { value: 0 }, forca: { value: 1 }, escala: { value: 1 } },
     vertexShader: `
-      attribute float semente; uniform float tempo; uniform float escala; varying float brilho;
+      attribute float semente; uniform float tempo; uniform float sopro; uniform float escala; varying float brilho;
       void main() {
         vec3 p = position;
         p.y = mod(p.y + 1.2 + tempo * (0.03 + semente * 0.05), 2.4) - 1.2;
+        p.x = mod(p.x + 2.5 + sopro * (0.6 + semente * 0.8), 5.0) - 2.5;
         p.x += sin(tempo * 0.3 + semente * 40.0) * 0.06;
-        brilho = pow(0.5 + 0.5 * sin(tempo * (0.8 + semente * 1.6) + semente * 60.0), 3.0) * smoothstep(1.2, 0.9, abs(p.y));
+        brilho = pow(0.5 + 0.5 * sin(tempo * (0.8 + semente * 1.6) + semente * 60.0), 3.0) * smoothstep(1.2, 0.9, abs(p.y)) * smoothstep(2.5, 2.1, abs(p.x));
         vec4 v = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * v;
         gl_PointSize = escala * (0.5 + semente * semente * 1.8) / -v.z;
@@ -157,5 +165,5 @@ export function criarFaiscas(cor, quantas = 70) {
   return faiscas;
 }
 
-export const novaLuz = (cor) => ({ cor, frente: { value: 0 }, contorno: { value: 0 } });
+export const novaLuz = (cor) => ({ cor, frente: { value: 0 }, contorno: { value: 0 }, vento: { value: 0 }, rumo: { value: new Vector3(1, 0, 0) }, tempo: { value: 0 } });
 export const novaCor = (cor) => ({ value: new Color(cor) });

@@ -41,12 +41,12 @@ class TamanhoInline(admin.TabularInline):
 class CamisetaAdmin(admin.ModelAdmin):
     form = CamisetaForm
     inlines = [FotoInline, TamanhoInline]
-    list_display = ["nome", "preco", "publicada", "ordem", "tem_3d", "atualizada_em"]
-    list_editable = ["preco", "publicada", "ordem"]
+    list_display = ["nome", "preco", "preco_antigo", "publicada", "ordem", "tem_3d", "atualizada_em"]
+    list_editable = ["preco", "preco_antigo", "publicada", "ordem"]
     search_fields = ["nome"]
     prepopulated_fields = {"slug": ["nome"]}
     fieldsets = [
-        (None, {"fields": ["nome", "slug", "preco", "descricao", "publicada", "ordem"]}),
+        (None, {"fields": ["nome", "slug", "preco", "preco_antigo", "descricao", "publicada", "ordem"]}),
         ("Visual", {"fields": ["cor", "letra", "modelo_3d"]}),
         (
             "Detalhes da peça",

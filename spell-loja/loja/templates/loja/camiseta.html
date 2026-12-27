@@ -18,18 +18,16 @@
     <div class="paradas">
       <div class="parada" data-parada="inicio">
         <p class="nome letra-{{ c.letra }}" style="--letras: {{ c.letras }}">{{ c.nome }}</p>
-        {% if c.descricao %}<p>{{ c.descricao|truncatechars:160 }}</p>{% endif %}
       </div>
-      {% for vista, titulo, texto in c.historia %}
+      {% for vista, titulo in c.historia %}
       <div class="parada" data-parada="{{ vista }}">
         <h2>{{ titulo }}</h2>
-        <p>{{ texto }}</p>
       </div>
       {% endfor %}
     </div>
     <nav class="marcadores" aria-label="Partes da camiseta">
       <button type="button" data-ir="0" aria-label="Camiseta inteira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4a3.500 3.500 0 0 1-7 0Z"/></svg></button>
-      {% for vista, titulo, texto in c.historia %}
+      {% for vista, titulo in c.historia %}
       <button type="button" data-ir="{{ forloop.counter }}" aria-label="{{ titulo }}"><svg viewBox="0 0 24 24" aria-hidden="true">{% if vista == "frente" %}<path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4a3.500 3.500 0 0 1-7 0Z"/><path class="cheio" d="M10 10h4v4h-4z"/>{% elif vista == "costas" %}<path d="M8.5 3 2 7l2 5 3-1v10h10V11l3 1 2-5-6.500-4c-2 1-5 1-7 0Z"/><path class="cheio" d="M9 9h6v9H9z"/>{% elif vista == "mangas" %}<path d="M13 3 3 12l6 9 6-5V7"/><path d="m4.500 14.500 7-6.500M6.200 17l8-7"/>{% else %}<path d="M3 8h18v8H3zM7 8v4m4-4v3m4-3v4m3-4v3"/>{% endif %}</svg></button>
       {% endfor %}
     </nav>
