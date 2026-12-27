@@ -2,4 +2,4 @@
 {% load static %}
 {% block title %}{{ title }} | {{ site_title }}{% endblock %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'loja/painel.css' %}">{% endblock %}
-{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header }}</a></div>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'loja/logo.svg' %}" alt="{{ site_header }}"></a></div>{% endblock %}

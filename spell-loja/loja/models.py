@@ -108,6 +108,7 @@ class Camiseta(models.Model):
     # Só aparece no site o que estiver preenchido.
     estampa_frente = models.CharField("estampa da frente", max_length=120, blank=True)
     estampa_costas = models.CharField("estampa das costas", max_length=120, blank=True)
+    estampa_mangas = models.CharField("estampa das mangas", max_length=120, blank=True)
     cor_tecido = models.CharField("cor do tecido", max_length=40, blank=True)
     tecido = models.CharField(max_length=120, blank=True, help_text="Ex.: 100% algodão")
     modelagem = models.CharField(max_length=60, blank=True, help_text="Ex.: Oversized")
@@ -141,7 +142,8 @@ class Camiseta(models.Model):
     @property
     def detalhes(self):
         campos = [
-            "estampa_frente", "estampa_costas", "cor_tecido", "modelagem", "tecido", "cuidados",
+            "estampa_frente", "estampa_costas", "estampa_mangas", "cor_tecido",
+            "modelagem", "tecido", "cuidados",
         ]
         return [
             (self._meta.get_field(campo).verbose_name, getattr(self, campo))

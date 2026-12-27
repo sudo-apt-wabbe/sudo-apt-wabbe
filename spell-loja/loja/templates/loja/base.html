@@ -15,7 +15,7 @@
   {% if loja.aviso %}<p class="aviso">{{ loja.aviso }}</p>{% endif %}
 
   <header class="topo">
-    <a class="marca" href="{% url 'inicio' %}" aria-label="SPELL, página inicial">SPELL</a>
+    <a class="marca" href="{% url 'inicio' %}" ><img src="{% static 'loja/logo.svg' %}" alt="SPELL, página inicial"></a>
     <nav aria-label="Principal">
       <a href="{% url 'inicio' %}#camisetas">Camisetas</a>
       <a href="{% url 'inicio' %}#como-comprar">Como comprar</a>
@@ -26,7 +26,7 @@
   <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 
   <footer class="rodape">
-    <p class="marca">SPELL</p>
+    <p class="marca"><img src="{% static 'loja/logo.svg' %}" alt="SPELL"></p>
     <p class="lema">Sai dessa.</p>
     <a href="https://www.instagram.com/{{ loja.instagram }}/" target="_blank" rel="noopener noreferrer">@{{ loja.instagram }} no Instagram</a>
   </footer>

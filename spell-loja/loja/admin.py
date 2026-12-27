@@ -53,7 +53,7 @@ class CamisetaAdmin(admin.ModelAdmin):
             {
                 "description": "Só aparece no site o que você preencher.",
                 "fields": [
-                    "estampa_frente", "estampa_costas", "cor_tecido",
+                    "estampa_frente", "estampa_costas", "estampa_mangas", "cor_tecido",
                     "modelagem", "tecido", "cuidados",
                 ],
             },

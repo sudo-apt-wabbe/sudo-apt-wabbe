@@ -9,7 +9,7 @@ import {
 // ---------- Ajustes que você pode mexer ----------
 const PASSO_MOUSE = 200;      // quantos pixels de rolagem trocam de camiseta (mouse)
 const PASSO_TOQUE = 260;      // o mesmo, no celular
-const GIRO = 0.55;            // velocidade com que a camiseta em destaque gira
+const GIRO = 1;               // velocidade do giro da camiseta em destaque (2 = dobro)
 const COR_ABERTURA = "#ff0f57";
 const LUZ = [1, 0.42, 0.05, 0.02];     // luz na frente: destaque, vizinhas, demais
 const CONTORNO = [1, 0.85, 0.16, 0.06]; // luz de trás, que desenha o contorno
@@ -252,8 +252,10 @@ function ligar() {
       lugar.base.scale.setScalar((0.78 + perto * 0.26) * (0.92 + suave * 0.08));
 
       // A camiseta em destaque gira para mostrar as costas. As outras voltam a olhar para a frente.
-      if (longe < 0.35 && naRoleta && !semMovimento && !arrastando) lugar.angulo += GIRO * dt;
-      else if (longe >= 0.35) lugar.angulo = aproximar(lugar.angulo, Math.round(lugar.angulo / (2 * Math.PI)) * 2 * Math.PI, 5, dt);
+      if (longe < 0.35 && naRoleta && !semMovimento && !arrastando) {
+        // Devagar de frente e de costas, onde estão as estampas, e rápido de lado.
+        lugar.angulo += GIRO * (0.35 + 1.5 * Math.sin(lugar.angulo) ** 2) * dt;
+      } else if (longe >= 0.35) lugar.angulo = aproximar(lugar.angulo, Math.round(lugar.angulo / (2 * Math.PI)) * 2 * Math.PI, 5, dt);
       lugar.base.rotation.set(0, lugar.angulo - arco * 0.9 - 0.25 * perto, -d * 0.07);
 
       const mistura = 0.1 + 0.9 * suave;

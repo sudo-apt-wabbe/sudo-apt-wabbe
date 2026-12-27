@@ -22,7 +22,7 @@
   --cor: #ff0f57;      /* cor do drop, trocada pelo HTML e pelo JavaScript */
   --tinta: #0b0b0c;    /* preto ou branco, o que der mais leitura */
   --rosa: #ff0f57;
-  --verde: #12b84f;
+  --verde: #00bf46;
   --preto: #0b0b0c;
   --margem: clamp(1rem, 4vw, 3.5rem);
 }
@@ -60,10 +60,7 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 .topo nav { display: flex; gap: 1.5rem; margin-left: auto; }
 .topo nav a { text-decoration: none; font-weight: 600; padding: .5rem 0; }
 .topo nav a:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
-.marca {
-  font: 2.3rem/1 Rocker, serif; letter-spacing: .02em; color: var(--verde); text-decoration: none;
-  transform: skewX(-10deg); text-shadow: 2px 2px 0 var(--preto), -1px -1px 0 var(--preto), 1px -1px 0 var(--preto), -1px 1px 0 var(--preto), 3px 3px 0 var(--preto);
-}
+.marca img { height: 2.4rem; }
 .abrir-sacola { border: 0; background: #fff; color: var(--preto); font-weight: 700; padding: .6rem 1rem; white-space: nowrap; }
 
 /* ---------- Roleta 3D ---------- */
@@ -84,9 +81,8 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 }
 .abertura {
   position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 30svh; pointer-events: none;
-  font: 400 min(27vw, 56svh)/1 Rocker, serif; color: var(--verde);
-  text-shadow: .012em .012em 0 var(--preto), .024em .024em 0 var(--preto), .036em .036em 0 var(--preto);
 }
+.abertura img { width: min(80vw, 150svh); }
 .convite { position: absolute; bottom: 2rem; left: 0; right: 0; text-align: center; font-weight: 650; z-index: 2; }
 .convite a { text-underline-offset: .3em; padding: .75rem; }
 
@@ -216,13 +212,16 @@ th, td { text-align: left; padding: .7rem .75rem .7rem 0; border-top: 1px solid 
 /* ---------- Telas menores ---------- */
 @media (max-width: 52rem) {
   .topo { gap: 1rem; }
-  .abertura { padding-bottom: 42svh; font-size: 26vw; }
+  .abertura { padding-bottom: 44svh; }
+  .abertura img { width: 92vw; }
   .topo nav a:last-child { display: none; }
   .seta-esquerda { left: .25rem; }
   .seta-direita { right: .25rem; }
   .peca { grid-template-columns: minmax(0, 1fr); }
   .peca-visual { position: static; height: 82svh; min-height: 29rem; }
   .peca-info { padding-top: 2rem; }
+  .miniaturas { gap: .45rem; }
+  .miniaturas button { width: 3.8rem; height: 3.8rem; }
   .peca-info h1 { font-size: min(calc(86vw / var(--letras) / var(--largo)), 5rem); }
   .camisetas li, .camisetas li:nth-child(-n + 2) { grid-column: 1 / -1; }
   .como ol { grid-template-columns: 1fr; }

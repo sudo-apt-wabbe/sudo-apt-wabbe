@@ -1,6 +1,6 @@
 """Coloca as 5 camisetas do Instagram no site: python manage.py carregar_exemplo
 
-As fotos são recortes dos posts e os modelos 3D são genéricos. Troque pelo painel.
+As fotos vêm dos posts, e as estampas dos modelos 3D foram tiradas delas.
 """
 from pathlib import Path
 
@@ -12,11 +12,14 @@ from loja.models import Camiseta, Configuracao, Foto
 
 EXEMPLOS = Path(__file__).resolve().parents[2] / "exemplo"
 
+VISTAS = ["costas e frente", "costas", "frente", "estampa das costas de perto"]
+MANGAS = "Código de barras com SAI DESSA em volta das duas mangas"
+
 CAMISETAS = [
     {
         "nome": "Spider-Man", "slug": "spider-man", "cor": "#f01832", "letra": "quadrinho",
-        "estampa_frente": "Aranha vermelha pequena no peito",
-        "estampa_costas": "Letreiro amarelo com o herói em salto",
+        "estampa_frente": "Aranha vermelha com etiqueta SPELL no peito",
+        "estampa_costas": "Letreiro amarelo em teia com o Homem-Aranha saltando",
         "cor_tecido": "Preto",
     },
     {
@@ -27,20 +30,20 @@ CAMISETAS = [
     },
     {
         "nome": "Rock Lee", "slug": "rock-lee", "cor": "#2fc98a", "letra": "veloz",
-        "estampa_frente": "Rock Lee com letreiro SPELL no peito",
-        "estampa_costas": "Letreiro metal com quadros de mangá",
+        "estampa_frente": "Rosto do Rock Lee com letreiro SPELL",
+        "estampa_costas": "Letreiro metal, Rock Lee em ação e quadros de mangá",
         "cor_tecido": "Verde",
     },
     {
         "nome": "Berserk", "slug": "berserk", "cor": "#6a2bff", "letra": "metal",
-        "estampa_frente": "Símbolo da marca do sacrifício no peito",
-        "estampa_costas": "Letreiro com ilustração em preto e branco",
+        "estampa_frente": "Marca do sacrifício com SPELL em japonês",
+        "estampa_costas": "Letreiro com o Guts em preto e branco e quadro de mangá",
         "cor_tecido": "Preto",
     },
     {
         "nome": "Arcanine", "slug": "arcanine", "cor": "#ff5a14", "letra": "pixel",
-        "estampa_frente": "Arcanine pequeno no peito",
-        "estampa_costas": "Ilustração em tons de fogo com letreiro",
+        "estampa_frente": "Arcanine em pixel art com letreiro SPELL",
+        "estampa_costas": "Arcanine em chamas com o nome repetido ao fundo",
         "cor_tecido": "Preto",
     },
 ]
@@ -56,14 +59,20 @@ class Command(BaseCommand):
         with transaction.atomic():
             Configuracao.atual().save()
             for ordem, dados in enumerate(CAMISETAS):
-                camiseta = Camiseta(ordem=ordem, publicada=True, **dados)
+                camiseta = Camiseta(ordem=ordem, publicada=True, estampa_mangas=MANGAS, **dados)
                 with open(EXEMPLOS / f"{camiseta.slug}.glb", "rb") as modelo:
                     camiseta.modelo_3d = File(modelo)
                     camiseta.full_clean()
                     camiseta.save()
-                with open(EXEMPLOS / f"{camiseta.slug}.jpg", "rb") as imagem:
-                    legenda = f"Camiseta {camiseta.nome}, costas e frente"
-                    Foto(camiseta=camiseta, imagem=File(imagem), legenda=legenda).save()
+                for posicao, vista in enumerate(VISTAS):
+                    arquivo = EXEMPLOS / f"{camiseta.slug}-{posicao + 1}.jpg"
+                    if not arquivo.exists():
+                        continue
+                    with open(arquivo, "rb") as imagem:
+                        legenda = f"Camiseta {camiseta.nome}, {vista}"
+                        Foto(
+                            camiseta=camiseta, imagem=File(imagem), legenda=legenda, ordem=posicao
+                        ).save()
                 for posicao, nome in enumerate(["P", "M", "G", "GG"]):
                     camiseta.tamanhos.create(nome=nome, ordem=posicao)
         self.stdout.write(self.style.SUCCESS("5 camisetas de exemplo carregadas."))
