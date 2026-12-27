@@ -52,10 +52,12 @@ function prepararMaterial(original, luz, matriz) {
       .replace("void main() {", "uniform vec3 corDaLuz; uniform float frente; uniform float contorno;\nvoid main() {")
       .replace("#include <opaque_fragment>", `
         vec3 olho = normalize(vViewPosition);
-        float virada = 1.0 - clamp(abs(dot(normalize(normal), olho)), 0.0, 1.0);
+        // A luz de trás segue a dobra do pano, com só um pouco da trama. Senão cada fio acende.
+        vec3 dobra = normalize(mix(nonPerturbedNormal, normal, 0.22));
+        float virada = 1.0 - clamp(abs(dot(dobra, olho)), 0.0, 1.0);
         float borda = pow(virada, 3.6);
         float pelo = pow(virada, 1.6) * 0.05;            // o algodão clareia um pouco nas curvas
-        float lado = smoothstep(0.15, 0.95, abs(normal.x)) * 0.09; // luz do drop lambendo as laterais
+        float lado = smoothstep(0.15, 0.95, abs(dobra.x)) * 0.09; // luz do drop lambendo as laterais
         vec3 banho = mix(vec3(1.0), corDaLuz * 1.5, (1.0 - frente) * 0.9);
         outgoingLight = (outgoingLight + pelo) * banho * frente + corDaLuz * (borda * 2.3 + lado) * contorno;
         #include <opaque_fragment>`);
@@ -81,7 +83,8 @@ function aliviar(objeto) {
   objeto.traverse((parte) => {
     const mapa = parte.isMesh && parte.material.map;
     if (!mapa) return;
-    mapa.anisotropy = 8;
+    // Mantém a trama nítida quando o tecido está de lado.
+    for (const textura of [mapa, parte.material.normalMap, parte.material.aoMap]) if (textura) textura.anisotropy = 8;
     if (!telaPequena || mapa.image.width <= 2048) return;
     const menor = document.createElement("canvas");
     menor.width = mapa.image.width / 2;
