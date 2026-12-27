@@ -174,6 +174,16 @@ function ligar() {
     achar("[data-ver]").setAttribute("aria-label", `Ver camiseta ${c.nome}`);
   };
 
+  // Baixa as letras de cada drop antes, para o nome não piscar com outra fonte.
+  for (const letra of new Set(camisetas.map((c) => c.letra))) {
+    const amostra = secao.querySelector("[data-nome]").cloneNode();
+    amostra.className = `letra-${letra}`;
+    amostra.hidden = true;
+    secao.append(amostra);
+    document.fonts.load(`40px ${getComputedStyle(amostra).fontFamily}`);
+    amostra.remove();
+  }
+
   // ---------- Desenhar ----------
   let mostrada = lerRolagem().posicao;
   let antes = performance.now();
