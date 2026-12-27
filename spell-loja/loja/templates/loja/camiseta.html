@@ -1,4 +1,7 @@
 {% extends "loja/base.html" %}
+{% load static %}
+{% block scripts %}<script src="{% static 'loja/visor.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" defer></script>
+  <script src="{% static 'loja/vendor/model-viewer.min.js' %}" type="module"></script>{% endblock %}
 {% block titulo %}Camiseta {{ c.nome }} | SPELL{% endblock %}
 {% block resumo %}Camiseta {{ c.nome }} da SPELL.{% if c.descricao %} {{ c.descricao|truncatechars:120 }}{% endif %}{% endblock %}
 {% block corpo %}style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}"{% endblock %}

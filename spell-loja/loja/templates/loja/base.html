@@ -7,9 +7,8 @@
   <meta name="description" content="{% block resumo %}Camisetas SPELL com estampa na frente, nas costas e nas mangas. Gire em 3D e peça a sua.{% endblock %}">
   <link rel="icon" href="{% static 'loja/icone.svg' %}">
   <link rel="stylesheet" href="{% static 'loja/loja.css' %}">
-  <script src="{% static 'loja/visor.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" defer></script>
   <script src="{% static 'loja/sacola.js' %}" defer></script>
-  <script src="{% static 'loja/vendor/model-viewer.min.js' %}" type="module"></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body {% block corpo %}{% endblock %}>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>

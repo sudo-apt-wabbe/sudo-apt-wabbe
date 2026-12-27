@@ -32,7 +32,7 @@ python manage.py runserver
 | Receber pedidos no WhatsApp | Configurações da loja > WhatsApp |
 
 O modelo 3D precisa ser **.glb** (no Blender: File > Export > glTF 2.0, formato
-"glTF Binary"), de até 25 MB, com a frente da camiseta virada para a câmera.
+"glTF Binary"), de até 25 MB (o ideal é até 3 MB, para abrir rápido no celular), com a frente da camiseta virada para a câmera.
 
 Perdeu o celular? Entre com um código reserva no lugar do código do celular. Depois
 rode `python manage.py criar_admin` com o mesmo usuário para gerar tudo de novo.
@@ -49,6 +49,7 @@ rode `python manage.py criar_admin` com o mesmo usuário para gerar tudo de novo
 | `loja/seguranca.py` | Regras para o navegador e IP do visitante |
 | `loja/templates/loja/` | HTML |
 | `loja/static/loja/` | CSS, JavaScript e fontes |
+| `loja/static/loja/roleta.js` | Roleta 3D da página inicial (os ajustes ficam no começo do arquivo) |
 
 Rodar os testes: `python manage.py test`
 

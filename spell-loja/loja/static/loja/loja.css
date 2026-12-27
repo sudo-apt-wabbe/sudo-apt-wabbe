@@ -15,6 +15,9 @@
 .letra-veloz { font-family: Veloz, sans-serif; --largo: .74; }
 .letra-pixel { font-family: Pixel, monospace; --largo: .86; }
 
+/* Registrar a cor deixa o navegador fazer a transição suave da luz. */
+@property --cor { syntax: "<color>"; inherits: true; initial-value: #ff0f57; }
+
 :root {
   --cor: #ff0f57;      /* cor do drop, trocada pelo HTML e pelo JavaScript */
   --tinta: #0b0b0c;    /* preto ou branco, o que der mais leitura */
@@ -27,9 +30,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  margin: 0; background: var(--cor); color: var(--tinta);
+  margin: 0; background: var(--preto); color: #fff;
   font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif;
-  transition: background-color .45s, color .45s;
+  transition: --cor .6s;
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -45,15 +48,15 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 
 .botao {
   display: inline-block; border: 0; white-space: nowrap; padding: .95rem 1.6rem; text-align: center; text-decoration: none;
-  background: var(--tinta); color: var(--cor); font-weight: 750; font-stretch: 110%;
+  background: var(--cor); color: var(--tinta); font-weight: 750; font-stretch: 110%;
   transition: transform .15s;
 }
 .botao:hover { transform: skewX(-6deg); }
 .botao:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
 /* ---------- Topo ---------- */
-.aviso { background: var(--preto); color: #fff; text-align: center; padding: .5rem 1rem; font-size: .95rem; }
-.topo { position: relative; z-index: 3; display: flex; align-items: center; gap: 1.75rem; padding: 1rem var(--margem); }
+.aviso { background: var(--rosa); color: var(--preto); font-weight: 600; text-align: center; padding: .5rem 1rem; font-size: .95rem; }
+.topo { position: sticky; top: 0; z-index: 5; height: 4.75rem; background: linear-gradient(rgb(11 11 12 / .85), transparent); display: flex; align-items: center; gap: 1.75rem; padding: 1rem var(--margem); }
 .topo nav { display: flex; gap: 1.5rem; margin-left: auto; }
 .topo nav a { text-decoration: none; font-weight: 600; padding: .5rem 0; }
 .topo nav a:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
@@ -61,46 +64,75 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
   font: 2.3rem/1 Rocker, serif; letter-spacing: .02em; color: var(--verde); text-decoration: none;
   transform: skewX(-10deg); text-shadow: 2px 2px 0 var(--preto), -1px -1px 0 var(--preto), 1px -1px 0 var(--preto), -1px 1px 0 var(--preto), 3px 3px 0 var(--preto);
 }
-.abrir-sacola { border: 0; background: var(--tinta); color: var(--cor); font-weight: 700; padding: .6rem 1rem; white-space: nowrap; }
+.abrir-sacola { border: 0; background: #fff; color: var(--preto); font-weight: 700; padding: .6rem 1rem; white-space: nowrap; }
 
-/* ---------- Palco: a vitrine 3D ---------- */
-.palco {
-  position: relative; display: grid; overflow: hidden;
-  height: calc(100svh - 4.5rem); min-height: 34rem; max-height: 62rem;
-  grid-template: auto 1fr auto auto / 1fr auto 1fr;
+/* ---------- Roleta 3D ---------- */
+/* A seção é bem alta e a cena fica presa na tela: rolar a página gira a roleta. */
+.roleta { position: relative; margin-top: -4.75rem; height: calc(200svh + var(--rolagem, 0px)); }
+.ancora { position: absolute; top: calc(100svh + 1px); }
+.cena { position: sticky; top: 0; height: 100svh; min-height: 30rem; overflow: hidden; background: var(--preto); }
+.cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.cena canvas:active { cursor: grabbing; }
+/* Luz de trás: um clarão, com uma estrela de quatro pontas no meio. */
+.luz {
+  position: absolute; inset: -10%;
+  background:
+    radial-gradient(48% 1.1% at 50% 47%, #fff, var(--cor) 25%, transparent 72%),
+    radial-gradient(.8% 50% at 50% 47%, #fff, var(--cor) 25%, transparent 72%),
+    radial-gradient(34% 42% at 50% 47%, var(--cor), color-mix(in srgb, var(--cor) 45%, transparent) 42%, transparent),
+    radial-gradient(75% 38% at 50% 108%, color-mix(in srgb, var(--cor) 55%, transparent), transparent);
 }
-.nome-gigante {
-  grid-area: 1 / 1 / 2 / -1; justify-self: center; text-transform: uppercase; white-space: nowrap;
-  font-weight: 400; line-height: 1;
-  font-size: min(calc(94vw / var(--letras) / var(--largo)), 40svh);
+.abertura {
+  position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 30svh; pointer-events: none;
+  font: 400 min(27vw, 56svh)/1 Rocker, serif; color: var(--verde);
+  text-shadow: .012em .012em 0 var(--preto), .024em .024em 0 var(--preto), .036em .036em 0 var(--preto);
 }
-.palco .visor { grid-area: 1 / 1 / 4 / -1; margin-top: clamp(3rem, 11svh, 7rem); }
+.convite { position: absolute; bottom: 2rem; left: 0; right: 0; text-align: center; font-weight: 650; z-index: 2; }
+.convite a { text-underline-offset: .3em; padding: .75rem; }
+
+.controles { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.controles.visivel { opacity: 1; }
+.controles.visivel > * { pointer-events: auto; }
+.busca { position: absolute; top: 5.25rem; left: 50%; width: min(20rem, calc(100vw - 2rem)); transform: translateX(-50%); z-index: 2; }
+.busca label { display: flex; align-items: center; gap: .7rem; height: 3rem; padding: 0 1rem; background: rgb(11 11 12 / .72); border: 2px solid rgb(255 255 255 / .55); cursor: text; }
+.busca label:focus-within { border-color: #fff; background: var(--preto); }
+.busca svg, .seta svg { width: 1.4rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.busca input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: inherit; outline: 0; }
+.busca input::placeholder { color: #d6d6d8; opacity: 1; }
+.busca input::-webkit-search-cancel-button { filter: invert(1); }
+.busca ul { background: var(--preto); border: 2px solid #fff; border-top: 0; }
+.busca li { padding: .8rem 1rem; }
+.busca li:has(button) { padding: 0; }
+.busca li button { width: 100%; padding: .8rem 1rem; border: 0; border-left: 8px solid var(--cor); background: none; text-align: left; font-weight: 650; }
+.busca li button:hover, .busca li button:focus-visible { background: #29292c; outline-offset: -3px; }
+.seta { position: absolute; top: 47%; width: 3.25rem; height: 3.25rem; display: grid; place-items: center; background: none; border: 0; transform: translateY(-50%); }
+.seta svg { width: 2.2rem; filter: drop-shadow(0 0 4px #000); }
+.seta:hover svg { stroke-width: 4; }
+.seta-esquerda { left: calc(50% - min(31vw, 19rem)); }
+.seta-direita { right: calc(50% - min(31vw, 19rem)); }
+.controles .destaque { position: absolute; bottom: 1.75rem; left: 0; right: 0; text-align: center; pointer-events: none; }
+.destaque .botao { pointer-events: auto; }
+.destaque h2 { font-weight: 400; font-stretch: normal; letter-spacing: 0; line-height: 1; font-size: min(calc(88vw / var(--letras, 8) / var(--largo, .8)), 5.2rem); text-shadow: 0 0 18px var(--preto), 0 2px 5px var(--preto); }
+.destaque p { font-weight: 650; margin: .4rem 0 .8rem; text-shadow: 0 0 8px var(--preto); }
+
+/* ---------- Visualizador da camiseta ---------- */
 .visor { position: relative; min-height: 0; }
-.visor > img { position: absolute; inset: 0; margin: auto; width: min(86%, 36rem); max-height: 72%; object-fit: contain; }
+.visor > img { position: absolute; inset: 0; margin: auto; object-fit: contain; }
 .visor model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .3s; --progress-bar-height: 0px; }
 .visor.com-3d model-viewer { opacity: 1; pointer-events: auto; cursor: grab; }
 .visor.com-3d > img { visibility: hidden; }
-.palco-compra { grid-area: 3 / 1; padding: 1rem var(--margem) 1.5rem; z-index: 2; align-self: end; justify-self: start; }
-.palco-compra p { font-weight: 650; font-size: 1.2rem; margin-bottom: .6rem; }
-.lados { z-index: 2; display: flex; }
-.palco .lados { grid-area: 3 / 3; align-self: end; justify-self: end; padding: 1rem var(--margem) 1.5rem; }
-.lados button { background: transparent; border: 2px solid currentColor; padding: .75rem 1.1rem; font-weight: 700; }
+.lados { display: flex; }
+.lados button { background: rgb(11 11 12 / .6); border: 2px solid #fff; padding: .75rem 1.1rem; font-weight: 700; }
 .lados button + button { border-left: 0; }
-.lados button:hover { background: var(--tinta); color: var(--cor); }
+.lados button:hover { background: #fff; color: var(--preto); }
 
-.trocar { display: flex; overflow-x: auto; z-index: 2; }
-.palco .trocar { grid-area: 4 / 1 / 5 / -1; }
-.trocar a {
-  flex: 1 0 auto; min-width: 9.5rem; padding: 1.1rem 1rem; text-align: center; text-decoration: none;
-  background: var(--cor); color: var(--tinta); font-size: 1.35rem; line-height: 1.2; white-space: nowrap;
-  box-shadow: inset 0 0 0 transparent; transition: box-shadow .2s;
-}
-.trocar a:hover, .trocar a[aria-current] { box-shadow: inset 0 -8px 0 var(--tinta); }
+.trocar { display: flex; overflow-x: auto; }
+.trocar a { flex: 1 0 auto; min-width: 9.5rem; padding: 1.3rem 1rem; text-align: center; text-decoration: none; background: var(--cor); color: var(--tinta); font-size: 1.35rem; line-height: 1.2; white-space: nowrap; transition: box-shadow .2s; }
+.trocar a:hover { box-shadow: inset 0 -8px 0 var(--tinta); }
 .trocar a:focus-visible { outline-offset: -6px; }
-.palco .trocar { background: var(--preto); padding-top: 4px; }
 
 /* ---------- Lista de camisetas ---------- */
-.camisetas { background: var(--rosa); color: var(--preto); padding-top: clamp(3rem, 8vw, 6rem); }
+.camisetas { padding-top: clamp(3rem, 8vw, 6rem); }
 .camisetas h2, .camisetas > p { padding: 0 var(--margem) 2rem; }
 .camisetas ul { display: grid; grid-template-columns: repeat(6, 1fr); }
 .camisetas li { grid-column: span 2; }
@@ -114,7 +146,7 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 .etiqueta strong { font-weight: 400; font-size: clamp(1.7rem, 2.8vw, 2.6rem); line-height: 1.1; }
 
 /* ---------- Como comprar e rodapé ---------- */
-.como { background: var(--preto); color: #fff; padding: clamp(3.5rem, 9vw, 7rem) var(--margem); }
+.como { position: relative; background: var(--preto); padding: clamp(3.5rem, 9vw, 7rem) var(--margem); }
 .como ol { counter-reset: passo; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; }
 .como li { counter-increment: passo; }
 .como li::before { content: counter(passo); display: block; font: 5rem/1 Rocker, serif; color: var(--verde); }
@@ -124,40 +156,40 @@ h2 { font-weight: 850; font-stretch: 118%; font-size: clamp(1.9rem, 5vw, 3.6rem)
 .rodape .lema { margin-right: auto; }
 
 /* ---------- Página da camiseta ---------- */
-.peca { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
-.peca-visual { position: sticky; top: 0; height: calc(100svh - 4.5rem); min-height: 32rem; display: grid; grid-template-rows: 1fr auto auto; }
+.peca { margin-top: -4.75rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+.peca-visual { position: sticky; top: 0; height: 100svh; padding-top: 4.75rem; background: radial-gradient(50% 50% at 50% 46%, var(--cor), color-mix(in srgb, var(--cor) 45%, transparent) 50%, transparent); min-height: 32rem; display: grid; grid-template-rows: 1fr auto auto; }
 .peca-visual .lados { justify-content: center; }
 .peca-visual .visor > img { width: 92%; max-height: 94%; }
 .miniaturas { display: flex; justify-content: center; gap: .6rem; padding: 1rem var(--margem) 1.5rem; flex-wrap: wrap; }
-.miniaturas button { width: 4.5rem; height: 4.5rem; padding: 0; border: 3px solid transparent; background: var(--tinta); color: var(--cor); font-weight: 800; font-size: 1.15rem; overflow: hidden; }
-.miniaturas button[aria-pressed="true"] { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.miniaturas button { width: 4.5rem; height: 4.5rem; padding: 0; border: 3px solid transparent; background: var(--preto); color: #fff; font-weight: 800; font-size: 1.15rem; overflow: hidden; }
+.miniaturas button[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 2px; }
 .miniaturas img { width: 100%; height: 100%; object-fit: cover; }
-.peca-info { background: #fff; color: var(--preto); min-height: calc(100svh - 4.5rem); padding: clamp(1.75rem, 4vw, 3.5rem); }
+.peca-info { padding: 7rem clamp(1.25rem, 4vw, 3.5rem) 4rem; }
 .peca-info h1 { font-weight: 400; line-height: 1.05; font-size: min(calc(38vw / var(--letras) / var(--largo)), 5.5rem); overflow-wrap: anywhere; }
 .peca-info h2 { font-size: 1.4rem; font-stretch: 105%; letter-spacing: 0; margin: 2.75rem 0 .9rem; }
 .preco { font-size: 1.5rem; font-weight: 700; margin-top: .5rem; }
 .descricao { margin-top: 1.25rem; max-width: 60ch; display: grid; gap: .75rem; }
-.rascunho { background: #ffe27a; padding: .6rem .9rem; margin-bottom: 1.25rem; font-weight: 600; }
+.rascunho { background: #ffe27a; color: var(--preto); padding: .6rem .9rem; margin-bottom: 1.25rem; font-weight: 600; }
 .peca-info form { margin-top: 2rem; }
-.peca-info .botao { width: 100%; background: var(--preto); color: #fff; font-size: 1.1rem; }
+.peca-info .botao { width: 100%; font-size: 1.1rem; }
 fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
 legend { font-weight: 700; padding: 0; margin-bottom: .6rem; }
 .tamanhos { display: flex; flex-wrap: wrap; gap: .5rem; }
 .tamanhos label { position: relative; }
 .tamanhos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.tamanhos label > span { display: grid; place-items: center; min-width: 3.6rem; height: 3.2rem; padding: 0 .9rem; border: 2px solid var(--preto); font-weight: 700; }
-.tamanhos input:hover + span { background: #ececee; }
+.tamanhos label > span { display: grid; place-items: center; min-width: 3.6rem; height: 3.2rem; padding: 0 .9rem; border: 2px solid #fff; font-weight: 700; }
+.tamanhos input:hover + span { background: #333338; }
 .tamanhos input:checked + span { background: var(--cor); color: var(--tinta); }
-.tamanhos input:focus-visible + span { outline: 3px solid var(--preto); outline-offset: 3px; }
+.tamanhos input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
 .tamanhos input:disabled { cursor: not-allowed; }
-.tamanhos input:disabled + span { color: #6b6b70; border-color: #b5b5ba; text-decoration: line-through; background: none; }
-dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .75rem 0; border-top: 1px solid #d5d5d9; }
-dt { color: #55555b; }
+.tamanhos input:disabled + span { color: #9a9aa0; border-color: #b9b9bf; text-decoration: line-through; background: none; }
+dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: .75rem 0; border-top: 1px solid #3a3a3f; }
+dt { color: #b9b9bf; }
 dd { font-weight: 550; }
 .rolar { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: .7rem .75rem .7rem 0; border-top: 1px solid #d5d5d9; white-space: nowrap; }
-.nota { font-size: .95rem; margin-top: .75rem; color: #55555b; }
+th, td { text-align: left; padding: .7rem .75rem .7rem 0; border-top: 1px solid #3a3a3f; white-space: nowrap; }
+.nota { font-size: .95rem; margin-top: .75rem; color: #b9b9bf; }
 
 /* ---------- Sacola ---------- */
 .sacola { margin: 0 0 0 auto; width: min(27rem, 100vw); max-width: none; height: 100dvh; max-height: none; border: 0; padding: 1.5rem; background: #fff; color: var(--preto); }
@@ -173,6 +205,7 @@ th, td { text-align: left; padding: .7rem .75rem .7rem 0; border-top: 1px solid 
 .sacola li a { font-weight: 700; }
 .quantidade { grid-column: 2; display: flex; align-items: center; gap: .75rem; }
 .quantidade button { width: 2.5rem; height: 2.5rem; border: 2px solid var(--preto); background: none; font-weight: 800; }
+.sacola .nota { color: #55555b; }
 .sacola-fim { padding-top: 1rem; border-top: 3px solid var(--preto); }
 .sacola-fim .botao { width: 100%; background: var(--rosa); color: var(--preto); }
 .total { display: flex; justify-content: space-between; font-size: 1.15rem; margin-bottom: 1rem; }
@@ -183,15 +216,16 @@ th, td { text-align: left; padding: .7rem .75rem .7rem 0; border-top: 1px solid 
 /* ---------- Telas menores ---------- */
 @media (max-width: 52rem) {
   .topo { gap: 1rem; }
+  .abertura { padding-bottom: 42svh; font-size: 26vw; }
   .topo nav a:last-child { display: none; }
+  .seta-esquerda { left: .25rem; }
+  .seta-direita { right: .25rem; }
   .peca { grid-template-columns: minmax(0, 1fr); }
-  .peca-visual { position: static; height: 80svh; min-height: 27rem; }
+  .peca-visual { position: static; height: 82svh; min-height: 29rem; }
+  .peca-info { padding-top: 2rem; }
   .peca-info h1 { font-size: min(calc(86vw / var(--letras) / var(--largo)), 5rem); }
   .camisetas li, .camisetas li:nth-child(-n + 2) { grid-column: 1 / -1; }
   .como ol { grid-template-columns: 1fr; }
-  .palco { grid-template-columns: auto 1fr auto; }
-  .lados button { padding: .75rem .7rem; }
-  .palco-compra .botao { padding: .95rem 1rem; }
   dl > div { grid-template-columns: 1fr; gap: .1rem; }
 }
 

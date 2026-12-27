@@ -88,11 +88,11 @@ class Camiseta(models.Model):
     ordem = models.PositiveSmallIntegerField(default=0, help_text="Menor aparece primeiro.")
 
     cor = models.CharField(
-        "cor do drop",
+        "cor da luz",
         max_length=7,
         default="#ff0f57",
         validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Use o formato #ff0f57.")],
-        help_text="A página inteira muda para esta cor.",
+        help_text="Cor da luz atrás da camiseta. Cores vivas funcionam melhor.",
     )
     letra = models.CharField(
         "letra do nome", max_length=12, choices=Letra.choices, default=Letra.ROCKER
@@ -102,7 +102,7 @@ class Camiseta(models.Model):
         upload_to=caminho_modelo,
         blank=True,
         validators=[FileExtensionValidator(["glb"]), validar_modelo_3d],
-        help_text="Arquivo .glb de até 25 MB, com a frente virada para a câmera.",
+        help_text="Arquivo .glb de até 25 MB (ideal: até 3 MB, para abrir rápido), com a frente virada para a câmera.",
     )
 
     # Só aparece no site o que estiver preenchido.
@@ -127,7 +127,7 @@ class Camiseta(models.Model):
 
     @property
     def tinta(self):
-        """Preto ou branco: o que der mais leitura em cima da cor do drop."""
+        """Preto ou branco: o que der mais leitura em cima da cor da luz."""
         luz = _luminancia(self.cor)
         contraste_branco = 1.05 / (luz + 0.05)
         contraste_preto = (luz + 0.05) / (_luminancia(PRETO) + 0.05)

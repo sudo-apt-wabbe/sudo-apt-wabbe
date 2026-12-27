@@ -14,31 +14,31 @@ EXEMPLOS = Path(__file__).resolve().parents[2] / "exemplo"
 
 CAMISETAS = [
     {
-        "nome": "Spider-Man", "slug": "spider-man", "cor": "#b9bbc0", "letra": "quadrinho",
+        "nome": "Spider-Man", "slug": "spider-man", "cor": "#f01832", "letra": "quadrinho",
         "estampa_frente": "Aranha vermelha pequena no peito",
         "estampa_costas": "Letreiro amarelo com o herói em salto",
         "cor_tecido": "Preto",
     },
     {
-        "nome": "Hello Kitty", "slug": "hello-kitty", "cor": "#e58ad6", "letra": "gotica",
+        "nome": "Hello Kitty", "slug": "hello-kitty", "cor": "#ff5cc0", "letra": "gotica",
         "estampa_frente": "Hello Kitty com asas no peito",
         "estampa_costas": "Letreiro metal rosa com a Hello Kitty bailarina",
         "cor_tecido": "Preto",
     },
     {
-        "nome": "Rock Lee", "slug": "rock-lee", "cor": "#16241e", "letra": "veloz",
+        "nome": "Rock Lee", "slug": "rock-lee", "cor": "#2fc98a", "letra": "veloz",
         "estampa_frente": "Rock Lee com letreiro SPELL no peito",
         "estampa_costas": "Letreiro metal com quadros de mangá",
         "cor_tecido": "Verde",
     },
     {
-        "nome": "Berserk", "slug": "berserk", "cor": "#4311c4", "letra": "metal",
+        "nome": "Berserk", "slug": "berserk", "cor": "#6a2bff", "letra": "metal",
         "estampa_frente": "Símbolo da marca do sacrifício no peito",
         "estampa_costas": "Letreiro com ilustração em preto e branco",
         "cor_tecido": "Preto",
     },
     {
-        "nome": "Arcanine", "slug": "arcanine", "cor": "#ff4a12", "letra": "pixel",
+        "nome": "Arcanine", "slug": "arcanine", "cor": "#ff5a14", "letra": "pixel",
         "estampa_frente": "Arcanine pequeno no peito",
         "estampa_costas": "Ilustração em tons de fogo com letreiro",
         "cor_tecido": "Preto",

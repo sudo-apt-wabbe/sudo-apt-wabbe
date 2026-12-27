@@ -1,56 +1,56 @@
 {% extends "loja/base.html" %}
+{% load static %}
 {% block titulo %}SPELL | Camisetas{% endblock %}
-{% block corpo %}{% with c=camisetas.0 %}{% if c %}style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}"{% endif %}{% endwith %}{% endblock %}
+{% block scripts %}{% if camisetas %}<script src="{% static 'loja/roleta.js' %}" data-draco="{% static 'loja/vendor/draco/' %}" type="module" id="roleta-js"></script>{% endif %}{% endblock %}
 
 {% block conteudo %}
-{% with c=camisetas.0 %}
-{% if c %}
-<section class="palco" data-palco aria-label="Vitrine em 3D">
-  <h1 class="nome-gigante letra-{{ c.letra }}" style="--letras: {{ c.letras }}" data-nome aria-live="polite">{{ c.nome }}</h1>
+{% if camisetas %}
+{# A roleta só aparece se o navegador conseguir rodar 3D. Senão, fica a lista logo abaixo. #}
+<section class="roleta" data-roleta aria-label="Roleta de camisetas" hidden>
+  <div class="ancora" id="camisetas"></div>
+  <div class="cena">
+    <div class="luz" aria-hidden="true"></div>
+    <h1 class="abertura" data-abertura>SPELL</h1>
+    <canvas data-tela aria-hidden="true"></canvas>
+    <p class="convite" data-convite><a href="#camisetas">Role para ver as camisetas</a></p>
 
-  <div class="visor" data-visor>
-    {% if c.capa %}<img src="{{ c.capa.imagem.url }}" alt="{{ c.capa.legenda }}" data-foto>{% else %}<img alt="" data-foto hidden>{% endif %}
-    <model-viewer {% if c.modelo_3d %}src="{{ c.modelo_3d.url }}"{% endif %} alt="Camiseta {{ c.nome }} em 3D"
-      camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
-      camera-orbit="-20deg 84deg 105%" field-of-view="26deg" shadow-intensity="0.9" shadow-softness="1"
-      exposure="1.15" environment-image="neutral"></model-viewer>
-  </div>
+    <div class="controles" data-controles inert>
+      <form class="busca" data-busca role="search">
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          <span class="so-leitor">Buscar camiseta pelo nome</span>
+          <input type="search" placeholder="Buscar camiseta" autocomplete="off" maxlength="40">
+        </label>
+        <ul data-resultados hidden></ul>
+        <p class="so-leitor" role="status" data-achados></p>
+      </form>
 
-  <div class="palco-compra">
-    <p data-preco>{% include "loja/_preco.html" %}</p>
-    <a class="botao" href="{{ c.get_absolute_url }}" data-ver>Ver camiseta</a>
-  </div>
-  <div class="lados" data-lados role="group" aria-label="Lado da camiseta">
-    <button type="button" data-lado="0deg">Frente</button>
-    <button type="button" data-lado="180deg">Costas</button>
-  </div>
+      <button class="seta seta-esquerda" type="button" data-mover="-1" aria-label="Camiseta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button class="seta seta-direita" type="button" data-mover="1" aria-label="Próxima camiseta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
 
-  <nav class="trocar" aria-label="Escolha o drop">
-    {% for c in camisetas %}
-    <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}" data-drop
-       data-nome="{{ c.nome }}" data-letra="{{ c.letra }}" data-letras="{{ c.letras }}"
-       data-cor="{{ c.cor }}" data-tinta="{{ c.tinta }}"
-       data-modelo="{% if c.modelo_3d %}{{ c.modelo_3d.url }}{% endif %}"
-       data-foto="{{ c.capa.imagem.url }}" data-legenda="{{ c.capa.legenda }}"
-       data-preco="{% include "loja/_preco.html" %}"
-       {% if forloop.first %}aria-current="true"{% endif %}><span class="letra-{{ c.letra }}">{{ c.nome }}</span></a>
-    {% endfor %}
-  </nav>
+      <div class="destaque">
+        <h2 data-nome aria-live="polite"></h2>
+        <p data-preco></p>
+        <a class="botao" data-ver>Ver camiseta</a>
+      </div>
+    </div>
+  </div>
 </section>
 {% endif %}
-{% endwith %}
 
-<section class="camisetas" id="camisetas">
+<section class="camisetas" data-lista>
   <h2>Camisetas</h2>
   {% if camisetas %}
   <ul>
     {% for c in camisetas %}
     <li>
-      <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}">
+      <a href="{{ c.get_absolute_url }}" style="--cor: {{ c.cor }}; --tinta: {{ c.tinta }}" data-camiseta
+         data-nome="{{ c.nome }}" data-letra="{{ c.letra }}" data-letras="{{ c.letras }}" data-cor="{{ c.cor }}" data-tinta="{{ c.tinta }}"
+         data-modelo="{% if c.modelo_3d %}{{ c.modelo_3d.url }}{% endif %}" data-foto="{{ c.capa.imagem.url }}">
         <span class="moldura">{% if c.capa %}<img src="{{ c.capa.imagem.url }}" alt="{{ c.capa.legenda }}" loading="lazy">{% endif %}</span>
         <span class="etiqueta">
           <strong class="letra-{{ c.letra }}">{{ c.nome }}</strong>
-          <span>{% include "loja/_preco.html" %}</span>
+          <span data-preco>{% include "loja/_preco.html" %}</span>
         </span>
       </a>
     </li>

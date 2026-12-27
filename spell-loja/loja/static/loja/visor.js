@@ -1,5 +1,5 @@
 "use strict";
-// Visualizador 3D, botões de frente/costas e troca de drop na página inicial.
+// Visualizador 3D da página da camiseta: girar, frente/costas e fotos.
 
 // Diz onde está o leitor de modelos 3D comprimidos (precisa vir antes do model-viewer).
 self.ModelViewerElement = { dracoDecoderLocation: document.currentScript.dataset.draco };
@@ -48,43 +48,4 @@ if (palco) {
       mostrar3d(false);
     }
   });
-
-  // --- Página inicial: trocar de drop muda a página inteira ---
-  const drops = palco.querySelectorAll("[data-drop]");
-  const nome = palco.querySelector("[data-nome]");
-
-  const trocar = (link) => {
-    const drop = link.dataset;
-    for (const outro of drops) outro.removeAttribute("aria-current");
-    link.setAttribute("aria-current", "true");
-
-    document.body.style.setProperty("--cor", drop.cor);
-    document.body.style.setProperty("--tinta", drop.tinta);
-    nome.textContent = drop.nome;
-    nome.className = `nome-gigante letra-${drop.letra}`;
-    nome.style.setProperty("--letras", drop.letras);
-    palco.querySelector("[data-preco]").textContent = drop.preco.trim();
-    palco.querySelector("[data-ver]").href = link.href;
-
-    foto.hidden = !drop.foto;
-    if (drop.foto) foto.src = drop.foto;
-    foto.alt = drop.legenda;
-
-    mostrar3d(false);
-    if (drop.modelo) {
-      modelo.alt = `Camiseta ${drop.nome} em 3D`;
-      modelo.src = drop.modelo;
-    } else {
-      modelo.removeAttribute("src");
-    }
-  };
-
-  for (const link of drops) {
-    link.addEventListener("click", (evento) => {
-      // Ctrl/Cmd + clique continua abrindo em outra aba. Clicar no drop já aberto entra nele.
-      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || link.hasAttribute("aria-current")) return;
-      evento.preventDefault();
-      trocar(link);
-    });
-  }
 }
