@@ -20,9 +20,11 @@ if (palco) {
   };
 
   if (lados) lados.hidden = true;
+  const capa = foto && { src: foto.src, alt: foto.alt };
+  let quer3d = true; // se a pessoa escolheu uma foto, o 3D que terminar de carregar não toma o lugar dela
   if (modelo) {
     if (!semMovimento) modelo.setAttribute("auto-rotate", "");
-    modelo.addEventListener("load", () => mostrar3d(true));
+    modelo.addEventListener("load", () => mostrar3d(quer3d));
     modelo.addEventListener("error", () => mostrar3d(false));
   }
 
@@ -40,7 +42,9 @@ if (palco) {
     const botao = evento.target.closest("button");
     if (!botao) return;
     for (const outro of miniaturas.children) outro.setAttribute("aria-pressed", outro === botao);
-    if ("ver3d" in botao.dataset) {
+    quer3d = botao.hasAttribute("data-ver-3d");
+    if (quer3d) {
+      if (foto) Object.assign(foto, capa); // enquanto o 3D carrega, fica a foto de capa
       mostrar3d(modelo.loaded);
     } else {
       foto.src = botao.dataset.verFoto;

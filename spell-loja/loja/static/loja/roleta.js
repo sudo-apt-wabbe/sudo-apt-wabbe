@@ -50,8 +50,7 @@ function ligar() {
   const camera = new PerspectiveCamera(26, 1, 0.1, 40);
   acenderLuzes(cena);
   const corDaLuz = novaCor(COR_ABERTURA);
-  const imagemLogo = abertura.querySelector("img");
-  const estrela = criarEstrela(imagemLogo, novaCor(COR_ABERTURA));
+  const estrela = criarEstrela(novaCor(COR_ABERTURA));
   const portal = criarPortal(corDaLuz);
   const faiscas = criarFaiscas(corDaLuz, telaPequena ? 40 : 90);
   const rajadas = criarRajadas(corDaLuz);
@@ -194,20 +193,14 @@ function ligar() {
     camera.position.set(olhar.x * 0.35, -olhar.y * 0.2, distancia);
     camera.lookAt(0, 0, 0);
 
-    // A estrela gira em cima da logo e, ao rolar, se fecha no ponto de onde a camiseta aparece.
+    // A estrela balança em cima da logo e, ao rolar, se fecha no ponto de onde a camiseta aparece.
     const segundos = semMovimento ? 0 : agora / 1000;
-    const tamanho = Math.min(alturaVisivel * 0.36, alturaVisivel * camera.aspect * 0.46) * (1 - suavizar(limitar(entrada * 1.35, 0, 1)));
+    const tamanho = Math.min(alturaVisivel * 0.28, alturaVisivel * camera.aspect * 0.34) * (1 - suavizar(limitar(entrada * 1.35, 0, 1)));
     estrela.visible = tamanho > 0.004;
     if (estrela.visible) {
-      const area = imagemLogo.getBoundingClientRect();
-      const palco = tela.getBoundingClientRect();
       estrela.scale.setScalar(tamanho);
-      estrela.position.y = alturaVisivel * (telaPequena ? 0.1 : 0.05);
-      estrela.rotation.set(Math.sin(segundos * 0.5) * 0.18 - olhar.y * 0.6, segundos * 0.45 + olhar.x * 1.5 + entrada * 7, Math.sin(segundos * 0.35) * 0.08 + entrada * 1.2);
-      const u = estrela.material.uniforms;
-      u.area.value.set(area.left - palco.left, area.top - palco.top, area.width, area.height);
-      u.tela.value.set(palco.width, palco.height);
-      u.densidade.value = desenhista.getPixelRatio();
+      estrela.position.y = alturaVisivel * (telaPequena ? 0.1 : 0.07);
+      estrela.rotation.set(Math.sin(segundos * 0.5) * 0.18 - olhar.y * 0.6, Math.sin(segundos * 0.55) * 0.7 + olhar.x * 1.5 + entrada * 7, Math.sin(segundos * 0.35) * 0.08 + entrada * 1.2);
     }
     portal.visible = suave > 0.02;
     portal.material.uniforms.forca.value = suave * BRILHO;
