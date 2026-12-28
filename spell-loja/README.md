@@ -8,7 +8,7 @@ Precisa do Python 3.12 ou mais novo. No terminal, dentro desta pasta:
 
 ```bash
 python -m venv venv
-venv\Scripts\activate            # Windows
+.\venv\Scripts\activate          # Windows (se der erro de permissão, veja abaixo)
 source venv/bin/activate         # Linux ou Mac
 
 pip install -r requirements.txt
@@ -18,6 +18,9 @@ python manage.py carregar_exemplo  # opcional: coloca as 5 camisetas provisória
 python manage.py criar_admin     # cria seu login (deixe o Google Authenticator à mão)
 python manage.py runserver
 ```
+
+Se o PowerShell não deixar ativar o venv, pule essa linha e troque `python` por
+`.\venv\Scripts\python.exe` nos comandos seguintes.
 
 - Loja: http://127.0.0.1:8000/
 - Painel: o endereço que o `preparar.py` mostrou (também está no `.env`, em `ADMIN_URL`)
