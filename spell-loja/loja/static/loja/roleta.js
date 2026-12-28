@@ -12,8 +12,9 @@ import { criarEstrela, criarPortal } from "./estrela.js";
 const PASSO_MOUSE = 200;      // quantos pixels de rolagem trocam de camiseta (mouse)
 const PASSO_TOQUE = 260;      // o mesmo, no celular
 const GIRO = 1;               // velocidade do giro da camiseta em destaque (2 = dobro)
-const BRILHO = 0.62;           // luz colorida: fundo, contorno da camiseta e anéis (1 = bem forte)
+const BRILHO = 0.45;           // luz colorida: fundo, contorno da camiseta e anéis (1 = bem forte)
 const COR_ABERTURA = "#ff0f57";
+const ESTRELA = { tamanho: 0.09, x: 0.945, y: 0.2 }; // medida pela logo: x vai da esquerda (0) à direita (1), y de cima (0) a baixo (1)
 const LUZ = [1, 0.42, 0.05, 0.02];     // luz na frente: destaque, vizinhas, demais
 const CONTORNO = [1, 0.85, 0.16, 0.06]; // luz de trás, que desenha o contorno
 
@@ -38,6 +39,7 @@ function ligar() {
   const controles = achar("[data-controles]");
   const abertura = achar("[data-abertura]");
   const convite = achar("[data-convite]");
+  const logo = abertura.querySelector("img");
   // Lê uma lista de valores em posições quebradas: 0.5 fica entre o 1º e o 2º.
   const entre = (lista, d) => {
     const i = Math.min(Math.floor(d), lista.length - 1);
@@ -134,6 +136,7 @@ function ligar() {
   let antes = performance.now();
   let alturaVisivel = 2;
   let distancia = 4;
+  const lugarDaEstrela = { x: 0, y: 0, tamanho: 0 };
   let ligada = false;
   let arrastando = null;
   const corAlvo = new Color();
@@ -155,6 +158,11 @@ function ligar() {
     alturaVisivel = Math.max(1.95, 1.5 / camera.aspect);
     distancia = alturaVisivel / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.updateProjectionMatrix();
+    // Acha a logo na tela, para a estrela ficar no canto dela sem tapar as letras.
+    const escala = alturaVisivel / altura;
+    lugarDaEstrela.x = (logo.offsetLeft + logo.offsetWidth * ESTRELA.x - largura / 2) * escala;
+    lugarDaEstrela.y = (altura / 2 - logo.offsetTop - logo.offsetHeight * ESTRELA.y) * escala;
+    lugarDaEstrela.tamanho = logo.offsetWidth * ESTRELA.tamanho * escala;
   };
 
   const quadro = (agora) => {
@@ -193,13 +201,14 @@ function ligar() {
     camera.position.set(olhar.x * 0.35, -olhar.y * 0.2, distancia);
     camera.lookAt(0, 0, 0);
 
-    // A estrela balança em cima da logo e, ao rolar, se fecha no ponto de onde a camiseta aparece.
+    // A estrela balança no canto da logo e, ao rolar, vai para o meio e se fecha.
     const segundos = semMovimento ? 0 : agora / 1000;
-    const tamanho = Math.min(alturaVisivel * 0.28, alturaVisivel * camera.aspect * 0.34) * (1 - suavizar(limitar(entrada * 1.35, 0, 1)));
+    const fechando = suavizar(limitar(entrada * 1.35, 0, 1));
+    const tamanho = lugarDaEstrela.tamanho * (1 - fechando);
     estrela.visible = tamanho > 0.004;
     if (estrela.visible) {
       estrela.scale.setScalar(tamanho);
-      estrela.position.y = alturaVisivel * (telaPequena ? 0.1 : 0.07);
+      estrela.position.set(lugarDaEstrela.x * (1 - fechando), lugarDaEstrela.y, 0);
       estrela.rotation.set(Math.sin(segundos * 0.5) * 0.18 - olhar.y * 0.6, Math.sin(segundos * 0.55) * 0.7 + olhar.x * 1.5 + entrada * 7, Math.sin(segundos * 0.35) * 0.08 + entrada * 1.2);
     }
     portal.visible = suave > 0.02;
@@ -264,7 +273,9 @@ function ligar() {
     }
     ligada = visivel;
   }).observe(secao);
-  new ResizeObserver(ajustarTela).observe(tela);
+  const medidor = new ResizeObserver(ajustarTela);
+  medidor.observe(tela);
+  medidor.observe(logo);
   ajustarTela();
 
   // ---------- Setas, teclado, arrastar e clicar ----------
